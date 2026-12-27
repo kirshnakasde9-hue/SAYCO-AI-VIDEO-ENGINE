@@ -1,0 +1,9 @@
+{
+  "name": "MR SAYCO AI VIDEO ENGINE",
+  "short_name": "MR SAYCO",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#101827",
+  "description": "Hindi Anime Shorts planning app"
+}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<link rel="manifest" href="manifest.webmanifest">
+<title>MR SAYCO AI VIDEO ENGINE</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#0b1020;color:#f4f6ff}
+main{max-width:760px;margin:auto;padding:22px}.hero{padding:22px;border:1px solid #27334d;border-radius:20px;background:linear-gradient(135deg,#182642,#111827)}
+h1{font-size:27px;margin:0 0 8px}.muted{color:#b9c4d8}label{display:block;margin:18px 0 8px;font-weight:650}
+textarea,select{width:100%;padding:14px;border:1px solid #3a4967;border-radius:12px;background:#111a2c;color:#fff;font:inherit}
+button{border:0;border-radius:12px;padding:13px 17px;background:#65d5e8;color:#07121b;font-weight:750;font-size:15px;margin:12px 8px 0 0}
+.output{white-space:pre-wrap;line-height:1.55;padding:16px;background:#111a2c;border:1px solid #2c3b58;border-radius:14px;margin-top:18px}
+.small{font-size:13px;color:#aebbd0}
+</style>
+</head>
+<body><main>
+<section class="hero">
+<h1>MR SAYCO AI VIDEO ENGINE</h1>
+<p class="muted">Hindi Anime Shorts Planner · शुरुआती मोबाइल संस्करण</p>
+<p class="small">कहानी से सीन-प्लान और वीडियो प्रॉम्प्ट तैयार करें। यह संस्करण अभी वास्तविक वीडियो या आवाज़ जनरेट नहीं करता।</p>
+</section>
+<label for="story">अपनी कहानी लिखें</label>
+<textarea id="story" rows="6" placeholder="यहाँ अपनी हिंदी कहानी लिखें..."></textarea>
+<label for="duration">वीडियो की अवधि</label>
+<select id="duration"><option value="30">30 सेकंड</option><option value="45" selected>45 सेकंड</option><option value="60">60 सेकंड</option></select>
+<button id="make">सीन प्लान बनाओ</button><button id="copy">कॉपी करें</button>
+<div id="output" class="output">तुम्हारा सीन प्लान यहाँ दिखाई देगा।</div>
+<p class="small">अगले चरण में सुरक्षित सर्वर और AI सेवाएँ जोड़कर वास्तविक वीडियो, हिंदी वॉइस और एडिटिंग जोड़ी जाएँगी। API keys कभी इस HTML फाइल में न डालें।</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function build(){
+ const story=$("story").value.trim(), seconds=Number($("duration").value);
+ if(!story){$("output").textContent="पहले अपनी कहानी लिखें।";return;}
+ const count=seconds===30?4:seconds===45?6:8;
+ const chunks=story.split(/[।.!?]+/).map(x=>x.trim()).filter(Boolean);
+ let out=`MR SAYCO AI VIDEO ENGINE\\nअवधि: ${seconds} सेकंड\\nशैली: भारतीय सिनेमैटिक Anime\\n\\n`;
+ for(let i=0;i<count;i++){
+  const line=chunks[i%Math.max(1,chunks.length)]||story;
+  out+=`सीन ${i+1} (${Math.round(seconds/count)} सेकंड)\\nदृश्य: ${line}\\nवीडियो प्रॉम्प्ट: भारतीय Anime शैली, एक ही पात्र का चेहरा और कपड़े लगातार समान, सिनेमैटिक कैमरा मूवमेंट, सूक्ष्म प्राकृतिक गतिविधियाँ, भावपूर्ण प्रकाश और वातावरण।\\nआवाज़: गंभीर और दमदार हिंदी नैरेशन।\\n\\n`;
+ }
+ $("output").textContent=out;
+}
+$("make").addEventListener("click",build);
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("output").textContent);$("copy").textContent="कॉपी हो गया";}catch(e){$("copy").textContent="कॉपी उपलब्ध नहीं";}});
+if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script></body></html>
