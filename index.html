@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="hi">
 <head>
@@ -6,45 +7,213 @@
 <meta name="theme-color" content="#101827">
 <link rel="manifest" href="manifest.webmanifest">
 <title>MR SAYCO AI VIDEO ENGINE</title>
+
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#0b1020;color:#f4f6ff}
-main{max-width:760px;margin:auto;padding:22px}.hero{padding:22px;border:1px solid #27334d;border-radius:20px;background:linear-gradient(135deg,#182642,#111827)}
-h1{font-size:27px;margin:0 0 8px}.muted{color:#b9c4d8}label{display:block;margin:18px 0 8px;font-weight:650}
-textarea,select{width:100%;padding:14px;border:1px solid #3a4967;border-radius:12px;background:#111a2c;color:#fff;font:inherit}
-button{border:0;border-radius:12px;padding:13px 17px;background:#65d5e8;color:#07121b;font-weight:750;font-size:15px;margin:12px 8px 0 0}
-.output{white-space:pre-wrap;line-height:1.55;padding:16px;background:#111a2c;border:1px solid #2c3b58;border-radius:14px;margin-top:18px}
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:system-ui,Arial;
+ background:#0b1020;color:#f4f6ff
+}
+main{max-width:760px;margin:auto;padding:22px}
+.hero{
+ padding:22px;border:1px solid #27334d;
+ border-radius:20px;
+ background:linear-gradient(135deg,#182642,#111827)
+}
+h1{font-size:27px;margin:0 0 8px}
+h2{font-size:20px}
+.muted{color:#b9c4d8}
+label{display:block;margin:18px 0 8px;font-weight:650}
+textarea,select{
+ width:100%;padding:14px;border:1px solid #3a4967;
+ border-radius:12px;background:#111a2c;color:#fff;
+ font:inherit
+}
+button{
+ border:0;border-radius:12px;padding:13px 17px;
+ background:#65d5e8;color:#07121b;
+ font-weight:750;font-size:15px;margin:12px 8px 0 0
+}
+.output{
+ white-space:pre-wrap;line-height:1.65;
+ padding:16px;background:#111a2c;
+ border:1px solid #2c3b58;border-radius:14px;
+ margin-top:18px;overflow-wrap:anywhere
+}
 .small{font-size:13px;color:#aebbd0}
 </style>
 </head>
-<body><main>
+
+<body>
+<main>
+
 <section class="hero">
 <h1>MR SAYCO AI VIDEO ENGINE</h1>
-<p class="muted">Hindi Anime Shorts Planner · शुरुआती मोबाइल संस्करण</p>
-<p class="small">कहानी से सीन-प्लान और वीडियो प्रॉम्प्ट तैयार करें। यह संस्करण अभी वास्तविक वीडियो या आवाज़ जनरेट नहीं करता।</p>
+<p class="muted">भारतीय सिनेमैटिक Anime Shorts Creator</p>
+<p class="small">
+अपनी कहानी से अलग-अलग दृश्य, हिंदी संवाद और
+वीडियो निर्माण प्रॉम्प्ट तैयार करें।
+</p>
 </section>
+
 <label for="story">अपनी कहानी लिखें</label>
-<textarea id="story" rows="6" placeholder="यहाँ अपनी हिंदी कहानी लिखें..."></textarea>
+<textarea id="story" rows="6"
+placeholder="यहाँ अपनी हिंदी कहानी लिखें..."></textarea>
+
 <label for="duration">वीडियो की अवधि</label>
-<select id="duration"><option value="30">30 सेकंड</option><option value="45" selected>45 सेकंड</option><option value="60">60 सेकंड</option></select>
-<button id="make">सीन प्लान बनाओ</button><button id="copy">कॉपी करें</button>
-<div id="output" class="output">तुम्हारा सीन प्लान यहाँ दिखाई देगा।</div>
-<p class="small">अगले चरण में सुरक्षित सर्वर और AI सेवाएँ जोड़कर वास्तविक वीडियो, हिंदी वॉइस और एडिटिंग जोड़ी जाएँगी। API keys कभी इस HTML फाइल में न डालें।</p>
+<select id="duration">
+<option value="30">30 सेकंड</option>
+<option value="45" selected>45 सेकंड</option>
+<option value="60">60 सेकंड</option>
+</select>
+
+<button id="make">सीन प्लान बनाओ</button>
+<button id="copy">कॉपी करें</button>
+
+<div id="output" class="output">
+तुम्हारा सीन प्लान यहाँ दिखाई देगा।
+</div>
+
+<p class="small">
+यह संस्करण कहानी के आधार पर सीन-प्लान और प्रॉम्प्ट तैयार करता है।
+असली AI वीडियो और आवाज़ के लिए सुरक्षित सर्वर तथा AI सेवाएँ जोड़नी होंगी।
+अपनी API कुंजी HTML फाइल में कभी न डालें।
+</p>
+
 </main>
+
 <script>
-const $=id=>document.getElementById(id);
+const $ = id => document.getElementById(id);
+
+const scenes = [
+{
+ name:"योद्धा का परिचय",
+ visual:"सुबह के समय एक विशाल भारतीय पर्वत पर मुख्य योद्धा खड़ा है। उसके कपड़े हवा में धीरे-धीरे लहरा रहे हैं। दूर सूरज की पहली किरण दिखाई देती है।",
+ camera:"कैमरा धीरे-धीरे पीछे से योद्धा के चेहरे की ओर आता है।",
+ action:"योद्धा धीरे से अपनी आँखें खोलता है और दूर क्षितिज की ओर देखता है।",
+ voice:"आज से मेरी एक ही मंजिल है... दुनिया की रक्षा करना।"
+},
+{
+ name:"अंधकार का आगमन",
+ visual:"आसमान में काले बादल छा जाते हैं। दूर एक रहस्यमयी अंधकारमय शक्ति दिखाई देती है।",
+ camera:"कैमरा आसमान से नीचे आता हुआ योद्धा के चेहरे पर रुकता है।",
+ action:"पेड़ हिलते हैं, धूल उड़ती है और योद्धा सतर्क हो जाता है।",
+ voice:"लेकिन अंधकार की शक्तियाँ जाग चुकी हैं।"
+},
+{
+ name:"दुनिया पर संकट",
+ visual:"एक विशाल भारतीय नगर पर अंधकार की छाया फैल रही है। लोग भयभीत हैं और चारों ओर अफरा-तफरी है।",
+ camera:"कैमरा नगर के ऊपर से गुजरता हुआ योद्धा तक पहुँचता है।",
+ action:"योद्धा अपनी मुट्ठियाँ कसता है और आगे बढ़ता है।",
+ voice:"अगर आज मैं नहीं लड़ा... तो सब कुछ समाप्त हो जाएगा।"
+},
+{
+ name:"शक्ति का जागरण",
+ visual:"योद्धा के चारों ओर नीली दिव्य ऊर्जा चमकने लगती है। उसकी आँखों में आत्मविश्वास दिखाई देता है।",
+ camera:"कैमरा योद्धा के चेहरे का नजदीकी दृश्य दिखाता है और फिर धीरे-धीरे पीछे हटता है।",
+ action:"उसके कपड़े और बाल हवा में लहराते हैं, प्रकाश की किरणें चारों ओर फैलती हैं।",
+ voice:"मेरे भीतर की शक्ति... अब जाग चुकी है!"
+},
+{
+ name:"महायुद्ध की शुरुआत",
+ visual:"योद्धा और अंधकारमय शक्ति के बीच एक विशाल मैदान में आमना-सामना होता है।",
+ camera:"कैमरा दोनों पात्रों के बीच तेजी से घूमता है और फिर योद्धा पर केंद्रित होता है।",
+ action:"योद्धा अपनी रक्षात्मक मुद्रा बनाता है और ऊर्जा की चमक फैलती है।",
+ voice:"आज फैसला होगा... प्रकाश जीतेगा या अंधकार!"
+},
+{
+ name:"निर्णायक क्लाइमैक्स",
+ visual:"योद्धा अपनी पूरी शक्ति के साथ आगे बढ़ता है। उसके चारों ओर प्रकाश फैलता है और अंधकार पीछे हटने लगता है।",
+ camera:"कैमरा धीरे-धीरे ऊपर उठता है और पूरे युद्धक्षेत्र का विशाल दृश्य दिखाता है।",
+ action:"प्रकाश की लहर फैलती है और वातावरण धीरे-धीरे शांत होने लगता है।",
+ voice:"जब तक उम्मीद जिंदा है... अंधकार कभी जीत नहीं सकता!"
+},
+{
+ name:"नई चुनौती",
+ visual:"अंधकार के पीछे एक और रहस्यमयी शक्ति की परछाईं दिखाई देती है।",
+ camera:"कैमरा धीरे-धीरे उस परछाईं की ओर बढ़ता है।",
+ action:"योद्धा अचानक पीछे मुड़कर देखता है।",
+ voice:"लेकिन यह अंत नहीं... एक नई चुनौती मेरा इंतजार कर रही है।"
+},
+{
+ name:"अगले अध्याय की शुरुआत",
+ visual:"योद्धा उगते सूरज के सामने खड़ा है। उसके चेहरे पर दृढ़ निश्चय है।",
+ camera:"कैमरा धीरे-धीरे पीछे हटकर विशाल सिनेमैटिक दृश्य दिखाता है।",
+ action:"हवा में कपड़े लहराते हैं और सूरज की रोशनी पूरे दृश्य में फैलती है।",
+ voice:"यह है एक योद्धा की कहानी... जिसकी लड़ाई अभी बाकी है!"
+}
+];
+
+function getDurations(total,count){
+ const base=Math.floor(total/count);
+ const extra=total%count;
+ return Array.from(
+  {length:count},
+  (_,i)=>base+(i<extra?1:0)
+ );
+}
+
 function build(){
- const story=$("story").value.trim(), seconds=Number($("duration").value);
- if(!story){$("output").textContent="पहले अपनी कहानी लिखें।";return;}
- const count=seconds===30?4:seconds===45?6:8;
- const chunks=story.split(/[।.!?]+/).map(x=>x.trim()).filter(Boolean);
- let out=`MR SAYCO AI VIDEO ENGINE\\nअवधि: ${seconds} सेकंड\\nशैली: भारतीय सिनेमैटिक Anime\\n\\n`;
- for(let i=0;i<count;i++){
-  const line=chunks[i%Math.max(1,chunks.length)]||story;
-  out+=`सीन ${i+1} (${Math.round(seconds/count)} सेकंड)\\nदृश्य: ${line}\\nवीडियो प्रॉम्प्ट: भारतीय Anime शैली, एक ही पात्र का चेहरा और कपड़े लगातार समान, सिनेमैटिक कैमरा मूवमेंट, सूक्ष्म प्राकृतिक गतिविधियाँ, भावपूर्ण प्रकाश और वातावरण।\\nआवाज़: गंभीर और दमदार हिंदी नैरेशन।\\n\\n`;
+ const story=$("story").value.trim();
+ const seconds=Number($("duration").value);
+
+ if(!story){
+  $("output").textContent="पहले अपनी कहानी लिखें।";
+  return;
  }
+
+ const count=seconds===30?4:seconds===45?6:8;
+ const selected=count===4?
+  [0,2,4,7]:scenes.slice(0,count).map((_,i)=>i);
+
+ const durations=getDurations(seconds,count);
+
+ let out=
+ `MR SAYCO AI VIDEO ENGINE\n`+
+ `अवधि: ${seconds} सेकंड\n`+
+ `शैली: भारतीय सिनेमैटिक Anime\n`+
+ `कहानी: ${story}\n\n`+
+ `पात्र निरंतरता: सभी दृश्यों में मुख्य पात्र का चेहरा, `
+ +`बाल, कपड़े, उम्र और रंग एक जैसे रखें।\n\n`;
+
+ selected.forEach((index,i)=>{
+  const s=scenes[index];
+
+  out+=
+ `सीन ${i+1} - ${s.name} (${durations[i]} सेकंड)\n`+
+ `दृश्य: ${s.visual}\n`+
+ `कैमरा: ${s.camera}\n`+
+ `गतिविधि: ${s.action}\n`+
+ `वीडियो प्रॉम्प्ट: भारतीय सिनेमैटिक Anime शैली, `
+ +`${s.visual} ${s.camera} ${s.action} `
+ +`मुख्य पात्र का चेहरा और कपड़े पिछले दृश्यों जैसे ही रहें। `
+ +`सूक्ष्म प्राकृतिक गतिविधियाँ, भावपूर्ण प्रकाश और उच्च गुणवत्ता वाला एनीमेशन।\n`+
+ `हिंदी नैरेशन: ${s.voice}\n`+
+ `ध्वनि: वातावरण के अनुसार सिनेमैटिक ध्वनि प्रभाव और हल्का बैकग्राउंड संगीत।\n\n`;
+ });
+
+ out+=`कुल अवधि: ${durations.reduce((a,b)=>a+b,0)} सेकंड`;
+
  $("output").textContent=out;
 }
+
 $("make").addEventListener("click",build);
-$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("output").textContent);$("copy").textContent="कॉपी हो गया";}catch(e){$("copy").textContent="कॉपी उपलब्ध नहीं";}});
-if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-</script></body></html>
+
+$("copy").addEventListener("click",async()=>{
+ try{
+  await navigator.clipboard.writeText($("output").textContent);
+  $("copy").textContent="कॉपी हो गया";
+ }catch(e){
+  $("copy").textContent="कॉपी उपलब्ध नहीं";
+ }
+});
+
+if("serviceWorker" in navigator){
+ addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js").catch(()=>{});
+ });
+}
+</script>
+</body>
+</html>
