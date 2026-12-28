@@ -142,14 +142,7 @@ placeholder="यहाँ अपनी हिंदी कहानी लिख
 
 <script>
 const $ = id => document.getElementById(id);
- $("characterImage").addEventListener("change", event => {
- const file = event.target.files[0];
- if (!file) return;
 
- const preview = $("characterPreview");
- preview.src = URL.createObjectURL(file);
- preview.hidden = false;
-});
 
 const scenes = [
 {
