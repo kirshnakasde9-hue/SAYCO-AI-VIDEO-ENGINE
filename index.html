@@ -142,7 +142,49 @@ placeholder="यहाँ अपनी हिंदी कहानी लिख
 
 <script>
 const $ = id => document.getElementById(id);
+let characterCount = 0;
 
+function addCharacter() {
+  characterCount++;
+
+  const card = document.createElement("div");
+  card.className = "character-card";
+
+  card.innerHTML = `
+    <h3>कैरेक्टर ${characterCount}</h3>
+
+    <label>नाम</label>
+    <input class="char-name" placeholder="कैरेक्टर का नाम">
+
+    <label>उम्र</label>
+    <input class="char-age" placeholder="उम्र">
+
+    <label>बालों का स्टाइल</label>
+    <input class="char-hair" placeholder="बालों की जानकारी">
+
+    <label>कपड़े</label>
+    <input class="char-outfit" placeholder="कपड़ों की जानकारी">
+
+    <label>अपनी फोटो चुनें</label>
+    <input class="char-photo" type="file" accept="image/*">
+    <img class="char-preview" hidden style="max-width:150px">
+  `;
+
+  const photo = card.querySelector(".char-photo");
+  const preview = card.querySelector(".char-preview");
+
+  photo.addEventListener("change", () => {
+    const file = photo.files[0];
+    if (!file) return;
+    preview.src = URL.createObjectURL(file);
+    preview.hidden = false;
+  });
+
+  $("characters").appendChild(card);
+}
+
+$("addCharacter").addEventListener("click", addCharacter);
+addCharacter();
 
 const scenes = [
 {
