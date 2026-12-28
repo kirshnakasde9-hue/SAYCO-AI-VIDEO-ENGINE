@@ -269,6 +269,8 @@ function build(){
   const fightCamera = $("fightCamera").value;
   const fightSpeed = $("fightSpeed").value;
   const videoQuality = $("videoQuality").value;
+   const story = $("story").value.trim();
+  const seconds = Number($("duration").value);
  if(!story){
   $("output").textContent="पहले अपनी कहानी लिखें।";
   return;
