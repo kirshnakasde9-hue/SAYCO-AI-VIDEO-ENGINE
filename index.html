@@ -196,6 +196,8 @@ function getDurations(total,count){
 function build(){
  const story=$("story").value.trim();
  const seconds=Number($("duration").value);
+ const characterName=$("characterName").value.trim();
+const characterAge=$("characterAge").value.trim();
 
  if(!story){
   $("output").textContent="पहले अपनी कहानी लिखें।";
