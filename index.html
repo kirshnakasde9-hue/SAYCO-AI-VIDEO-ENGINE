@@ -292,10 +292,12 @@ function build(){
   const characters = [
     ...document.querySelectorAll(".character-card")
   ].map(card => ({
-    name: card.querySelector(".char-name").value.trim(),
+       name: card.querySelector(".char-name").value.trim(),
     age: card.querySelector(".char-age").value.trim(),
     hair: card.querySelector(".char-hair").value.trim(),
     outfit: card.querySelector(".char-outfit").value.trim(),
+    role: card.querySelector(".char-role").value.trim(),
+    power: card.querySelector(".char-power").value.trim(),
     hasPhoto: card.querySelector(".char-photo").files.length > 0
   }));
 
