@@ -198,6 +198,10 @@ function build(){
  const seconds=Number($("duration").value);
  const characterName=$("characterName").value.trim();
 const characterAge=$("characterAge").value.trim();
+ const characterPhoto=$("characterImage").files[0];
+const photoStatus=characterPhoto
+ ? "अपलोड की गई फोटो को मुख्य पात्र की Reference Image के रूप में इस्तेमाल करें।"
+ : "मुख्य पात्र की Reference Image उपलब्ध नहीं है।";
 
  if(!story){
   $("output").textContent="पहले अपनी कहानी लिखें।";
