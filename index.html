@@ -287,11 +287,14 @@ function build(){
  `अवधि: ${seconds} सेकंड\n`+
  `शैली: भारतीय सिनेमैटिक Anime\n`+
  `कहानी: ${story}\n\n`+
-  `पात्र का नाम: ${characterName || "मुख्य योद्धा"}\n`+
-`पात्र की उम्र: ${characterAge || "निर्धारित नहीं"}\n`+
-  `फोटो संदर्भ: ${photoStatus}\n`+
- `पात्र निरंतरता: सभी दृश्यों में मुख्य पात्र का चेहरा, `
- +`बाल, कपड़े, उम्र और रंग एक जैसे रखें।\n\n`;
+    `वीडियो स्टाइल: ${animeStyle}\n`+
+  `कैमरा: ${fightCamera}\n`+
+  `एक्शन गति: ${fightSpeed}\n`+
+  `गुणवत्ता: ${videoQuality}\n`+
+  `पात्र:\n`+
+  characters.map(c =>
+    `नाम: ${c.name}, उम्र: ${c.age}, बाल: ${c.hair}, कपड़े: ${c.outfit}, फोटो चुनी: ${c.hasPhoto ? "हाँ" : "नहीं"}`
+  ).join("\n") + "\n\n";
 
  selected.forEach((index,i)=>{
   const s=scenes[index];
