@@ -254,16 +254,21 @@ function getDurations(total,count){
  );
 }
 
-function build(){
- const story=$("story").value.trim();
- const seconds=Number($("duration").value);
- const characterName=$("characterName").value.trim();
-const characterAge=$("characterAge").value.trim();
- const characterPhoto=$("characterImage").files[0];
-const photoStatus=characterPhoto
- ? "अपलोड की गई फोटो को मुख्य पात्र की Reference Image के रूप में इस्तेमाल करें।"
- : "मुख्य पात्र की Reference Image उपलब्ध नहीं है।";
+function build()
+  const characters = [
+    ...document.querySelectorAll(".character-card")
+  ].map(card => ({
+    name: card.querySelector(".char-name").value.trim(),
+    age: card.querySelector(".char-age").value.trim(),
+    hair: card.querySelector(".char-hair").value.trim(),
+    outfit: card.querySelector(".char-outfit").value.trim(),
+    hasPhoto: card.querySelector(".char-photo").files.length > 0
+  }));
 
+  const animeStyle = $("animeStyle").value;
+  const fightCamera = $("fightCamera").value;
+  const fightSpeed = $("fightSpeed").value;
+  const videoQuality = $("videoQuality").value;
  if(!story){
   $("output").textContent="पहले अपनी कहानी लिखें।";
   return;
