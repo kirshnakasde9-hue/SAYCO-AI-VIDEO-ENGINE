@@ -201,7 +201,15 @@ function addCharacter() {
     preview.src = URL.createObjectURL(file);
     preview.hidden = false;
   });
+  const removeButton = document.createElement("button");
+  removeButton.type = "button";
+  removeButton.textContent = "कैरेक्टर हटाएँ";
+  removeButton.style.background = "#ff6b6b";
+  removeButton.addEventListener("click", () => {
+    card.remove();
+  });
 
+  card.appendChild(removeButton);
   $("characters").appendChild(card);
 }
 
