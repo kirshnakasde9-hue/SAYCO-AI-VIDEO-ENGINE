@@ -72,21 +72,47 @@ button{
 </p>
 </section>
 <section class="reference">
-<h2>पात्र की जानकारी</h2>
+  <h2>Character Studio – अपने पात्र बनाओ</h2>
+  <p class="small">हर पात्र के लिए अलग फोटो और अलग लुक चुनें।</p>
 
-<label for="characterName">पात्र का नाम</label>
-<input id="characterName" type="text"
-placeholder="पात्र का नाम लिखें">
+  <div id="characters"></div>
 
-<label for="characterAge">पात्र की उम्र</label>
-<input id="characterAge" type="number"
-placeholder="उम्र लिखें">
+  <button type="button" id="addCharacter">
+    + नया कैरेक्टर जोड़ें
+  </button>
+</section>
 
-<label for="characterImage">पात्र की फोटो</label>
-<input id="characterImage" type="file"
-accept="image/*">
+<section class="settings">
+  <h2>Anime और Fight Scene सेटिंग</h2>
 
-<img id="characterPreview" hidden>
+  <label for="animeStyle">वीडियो स्टाइल</label>
+  <select id="animeStyle">
+    <option>Japanese 2D Anime</option>
+    <option>Japanese 3D Anime</option>
+    <option>Realistic 3D</option>
+    <option>2D + 3D Anime Mix</option>
+  </select>
+
+  <label for="fightCamera">Fight Scene कैमरा</label>
+  <select id="fightCamera">
+    <option>360 डिग्री कैमरा</option>
+    <option>सिनेमैटिक मल्टी-एंगल</option>
+    <option>डायनामिक ट्रैकिंग कैमरा</option>
+    <option>सभी एंगल का मिश्रण</option>
+  </select>
+
+  <label for="fightSpeed">एक्शन की गति</label>
+  <select id="fightSpeed">
+    <option>सामान्य + स्लो मोशन</option>
+    <option>सामान्य गति</option>
+    <option>तेज सिनेमैटिक एक्शन</option>
+  </select>
+
+  <label for="videoQuality">वीडियो गुणवत्ता</label>
+  <select id="videoQuality">
+    <option>4K (यदि उपलब्ध हो)</option>
+    <option>1080p</option>
+  </select>
 </section>
 <label for="story">अपनी कहानी लिखें</label>
 <textarea id="story" rows="6"
