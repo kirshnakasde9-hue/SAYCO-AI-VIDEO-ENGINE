@@ -66,3 +66,55 @@
   global.MRSaycoDirectorBrain = DirectorBrain;
 
 })(globalThis);
+
+/* =====================================
+   STORY UNDERSTANDING AI - V1
+===================================== */
+
+(function (global) {
+  "use strict";
+
+  const brain = global.MRSaycoDirectorBrain;
+
+  if (!brain) {
+    console.error("Director Brain नहीं मिला।");
+    return;
+  }
+
+  brain.analyzeStructure = function (story) {
+
+    const result = brain.analyzeStory(story);
+
+    if (!result.success) {
+      return result;
+    }
+
+    const scenes = result.analysis.scenes;
+
+    return {
+      success: true,
+
+      storyStructure: {
+        opening: scenes[0]?.storyPart || "",
+
+        development: scenes.length > 2
+          ? scenes.slice(1, -1).map(s => s.storyPart)
+          : [],
+
+        conclusion: scenes.length > 1
+          ? scenes[scenes.length - 1].storyPart
+          : "",
+
+        totalEvents: scenes.length
+      },
+
+      checks: {
+        hasOpening: scenes.length > 0,
+        hasDevelopment: scenes.length > 2,
+        hasConclusion: scenes.length > 1,
+        requiresDirectorReview: true
+      }
+    };
+  };
+
+})(globalThis);
