@@ -118,3 +118,84 @@
   };
 
 })(globalThis);
+
+/* =====================================
+   CHARACTER INTELLIGENCE - V1
+===================================== */
+
+(function (global) {
+  "use strict";
+
+  const brain = global.MRSaycoDirectorBrain;
+
+  if (!brain) {
+    console.error("Director Brain नहीं मिला।");
+    return;
+  }
+
+  brain.analyzeCharacters = function (characters) {
+
+    if (!Array.isArray(characters)) {
+      return {
+        success: false,
+        error: "पात्रों की सूची सही नहीं है।"
+      };
+    }
+
+    const results = characters.map((character, index) => {
+
+      const name = String(character.name || "").trim();
+
+      return {
+        characterNumber: index + 1,
+        name: name || "अज्ञात पात्र",
+
+        identity: {
+          age: character.age || "",
+          hair: character.hair || "",
+          outfit: character.outfit || "",
+          role: character.role || "",
+          power: character.power || "",
+          voice: character.voice || ""
+        },
+
+        locks: {
+          face: Boolean(character.lockFace),
+          hair: Boolean(character.lockHair),
+          outfit: Boolean(character.lockOutfit),
+          identity: Boolean(character.lockIdentity)
+        },
+
+        checks: {
+          hasName: Boolean(name),
+          hasRole: Boolean(character.role),
+          hasIdentityDetails: Boolean(
+            character.hair || character.outfit
+          )
+        }
+      };
+    });
+
+    return {
+      success: true,
+
+      totalCharacters: results.length,
+
+      characters: results,
+
+      qualityCheck: {
+        missingNames: results.filter(
+          c => !c.checks.hasName
+        ).length,
+
+        missingRoles: results.filter(
+          c => !c.checks.hasRole
+        ).length,
+
+        requiresIdentityReview: true
+      }
+    };
+  };
+
+})(globalThis);
+
