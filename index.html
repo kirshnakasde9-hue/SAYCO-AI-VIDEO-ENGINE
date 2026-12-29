@@ -200,7 +200,31 @@ function addCharacter() {
     <label>अपनी फोटो चुनें</label>
     <input class="char-photo" type="file" accept="image/*">
     <img class="char-preview" hidden style="max-width:150px">
-  `;
+  
+    <div class="dna-lock">
+      <h3>Character DNA Lock – पहचान सुरक्षित रखें</h3>
+
+      <label>
+        <input class="lock-face" type="checkbox" checked>
+        चेहरे की पहचान लॉक
+      </label>
+
+      <label>
+        <input class="lock-hair" type="checkbox" checked>
+        बालों का स्टाइल लॉक
+      </label>
+
+      <label>
+        <input class="lock-outfit" type="checkbox" checked>
+        कपड़े और ड्रेस लॉक
+      </label>
+
+      <label>
+        <input class="lock-identity" type="checkbox" checked>
+        पूरी कैरेक्टर पहचान लॉक
+      </label>
+    </div>
+`;
 
   const photo = card.querySelector(".char-photo");
   const preview = card.querySelector(".char-preview");
