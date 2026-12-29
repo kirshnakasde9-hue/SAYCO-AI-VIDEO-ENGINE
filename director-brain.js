@@ -396,3 +396,86 @@
   global.MRSaycoDialogueIntelligence = DialogueIntelligence;
 
 })(globalThis);
+// ==========================================
+// MR SAYCO - DIRECTOR INTELLIGENCE V1
+// ==========================================
+
+(function (global) {
+  "use strict";
+
+  const brain = global.MRSaycoDirectorBrain;
+
+  if (!brain) {
+    console.error("Director Brain नहीं मिला।");
+    return;
+  }
+
+  brain.analyzeDirection = function (scenes) {
+
+    if (!Array.isArray(scenes)) {
+      return {
+        success: false,
+        error: "सीन की सूची सही नहीं है।"
+      };
+    }
+
+    const results = scenes.map((scene, index) => {
+
+      const camera = scene.camera || "";
+      const movement = scene.cameraMovement || "";
+      const action = scene.action || "";
+      const lighting = scene.lighting || "";
+      const pacing = scene.pacing || "";
+
+      const warnings = [];
+
+      if (!camera) {
+        warnings.push("कैमरा एंगल निर्धारित नहीं है।");
+      }
+
+      if (!movement) {
+        warnings.push("कैमरा मूवमेंट निर्धारित नहीं है।");
+      }
+
+      if (!action) {
+        warnings.push("एक्शन विवरण उपलब्ध नहीं है।");
+      }
+
+      if (!lighting) {
+        warnings.push("लाइटिंग निर्धारित नहीं है।");
+      }
+
+      if (!pacing) {
+        warnings.push("सीन की गति निर्धारित नहीं है।");
+      }
+
+      return {
+        sceneNumber: index + 1,
+
+        direction: {
+          camera,
+          cameraMovement: movement,
+          action,
+          lighting,
+          pacing
+        },
+
+        warnings,
+
+        quality: warnings.length === 0
+          ? "complete"
+          : "needs_review"
+      };
+    });
+
+    return {
+      success: true,
+      totalScenes: results.length,
+      scenes: results,
+      requiresDirectorReview: true
+    };
+  };
+
+  global.MRSaycoDirectorIntelligence = brain;
+
+})(globalThis);
