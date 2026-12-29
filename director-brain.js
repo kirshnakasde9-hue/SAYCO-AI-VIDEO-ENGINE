@@ -199,3 +199,85 @@
 
 })(globalThis);
 
+/* =====================================
+   SCENE INTELLIGENCE - V1
+===================================== */
+
+(function (global) {
+  "use strict";
+
+  const brain = global.MRSaycoDirectorBrain;
+
+  if (!brain) {
+    console.error("Director Brain नहीं मिला।");
+    return;
+  }
+
+  brain.analyzeScenes = function (scenes) {
+
+    if (!Array.isArray(scenes)) {
+      return {
+        success: false,
+        error: "सीन की सूची सही नहीं है।"
+      };
+    }
+
+    const results = scenes.map((scene, index) => {
+
+      const location = String(scene.location || "").trim();
+      const action = String(scene.action || "").trim();
+
+      return {
+        sceneNumber: index + 1,
+
+        location: location || "अज्ञात लोकेशन",
+
+        action: action || "एक्शन उपलब्ध नहीं",
+
+        characters: Array.isArray(scene.characters)
+          ? scene.characters
+          : [],
+
+        camera: scene.camera || "निर्धारित नहीं",
+
+        duration: scene.duration || null,
+
+        checks: {
+          hasLocation: Boolean(location),
+          hasAction: Boolean(action),
+          hasCharacters:
+            Array.isArray(scene.characters) &&
+            scene.characters.length > 0,
+          hasCamera: Boolean(scene.camera),
+          hasDuration: Boolean(scene.duration)
+        }
+      };
+    });
+
+    return {
+      success: true,
+
+      totalScenes: results.length,
+
+      scenes: results,
+
+      qualityCheck: {
+        missingLocations: results.filter(
+          s => !s.checks.hasLocation
+        ).length,
+
+        missingActions: results.filter(
+          s => !s.checks.hasAction
+        ).length,
+
+        missingCharacters: results.filter(
+          s => !s.checks.hasCharacters
+        ).length,
+
+        requiresContinuityReview: true
+      }
+    };
+  };
+
+})(globalThis);
+
