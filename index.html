@@ -329,6 +329,12 @@ function build(){
     role: card.querySelector(".char-role").value.trim(),
     power: card.querySelector(".char-power").value.trim(),
    hasPhoto: card.querySelector(".char-photo").files.length > 0,
+   
+    lockFace: card.querySelector(".lock-face").checked,
+    lockHair: card.querySelector(".lock-hair").checked,
+    lockOutfit: card.querySelector(".lock-outfit").checked,
+    lockIdentity: card.querySelector(".lock-identity").checked,
+
         voice: card.querySelector(".char-voice").value.trim(),
      dialogue: card.querySelector(".char-dialogue").value.trim(),
   }));
