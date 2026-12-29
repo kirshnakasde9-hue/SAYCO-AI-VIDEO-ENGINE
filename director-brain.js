@@ -281,3 +281,118 @@
 
 })(globalThis);
 
+// ==========================================
+// MR SAYCO - DIALOGUE INTELLIGENCE V1
+// ==========================================
+
+(function (global) {
+  "use strict";
+
+  const DialogueIntelligence = {
+
+    analyzeDialogues(dialogues = [], characters = []) {
+
+      const errors = [];
+      const warnings = [];
+      const checked = [];
+      const seenDialogues = new Set();
+
+      if (!Array.isArray(dialogues)) {
+        return {
+          success: false,
+          errors: ["Dialogues का डेटा सही सूची में नहीं है।"],
+          warnings: [],
+          checked: []
+        };
+      }
+
+      const characterNames = characters
+        .map(c => typeof c === "string" ? c : c.name)
+        .filter(Boolean)
+        .map(name => String(name).trim().toLowerCase());
+
+      dialogues.forEach((dialogue, index) => {
+
+        const number = index + 1;
+
+        if (!dialogue || typeof dialogue !== "object") {
+          errors.push(`डायलॉग ${number}: गलत डेटा।`);
+          return;
+        }
+
+        const speaker = String(dialogue.speaker || "").trim();
+        const text = String(dialogue.text || "").trim();
+        const emotion = String(dialogue.emotion || "").trim();
+        const voice = String(
+          dialogue.voiceStyle || dialogue.voice || ""
+        ).trim();
+
+        if (!speaker) {
+          errors.push(`डायलॉग ${number}: बोलने वाले पात्र का नाम नहीं है।`);
+        }
+
+        if (!text) {
+          errors.push(`डायलॉग ${number}: डायलॉग खाली है।`);
+        }
+
+        if (!emotion) {
+          warnings.push(`डायलॉग ${number}: भावना निर्धारित नहीं है।`);
+        }
+
+        if (!voice) {
+          warnings.push(`डायलॉग ${number}: आवाज़ की शैली निर्धारित नहीं है।`);
+        }
+
+        if (
+          speaker &&
+          characterNames.length > 0 &&
+          !characterNames.includes(speaker.toLowerCase())
+        ) {
+          errors.push(
+            `डायलॉग ${number}: "${speaker}" पात्र की सूची में नहीं मिला।`
+          );
+        }
+
+        const normalizedText = text
+          .toLowerCase()
+          .replace(/\s+/g, " ")
+          .trim();
+
+        if (normalizedText) {
+          if (seenDialogues.has(normalizedText)) {
+            warnings.push(
+              `डायलॉग ${number}: यह डायलॉग पहले भी इस्तेमाल हुआ है।`
+            );
+          } else {
+            seenDialogues.add(normalizedText);
+          }
+        }
+
+        checked.push({
+          number,
+          speaker,
+          text,
+          emotion,
+          voice,
+          valid: Boolean(speaker && text)
+        });
+
+      });
+
+      return {
+        success: errors.length === 0,
+        totalDialogues: dialogues.length,
+        checked,
+        errors,
+        warnings,
+        message: errors.length === 0
+          ? "डायलॉग जाँच पूरी हुई।"
+          : "डायलॉग में सुधार की जरूरत है।"
+      };
+    }
+
+  };
+
+  global.MRSaycoDialogueIntelligence = DialogueIntelligence;
+
+})(globalThis);
