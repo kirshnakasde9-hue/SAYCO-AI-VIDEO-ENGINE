@@ -367,7 +367,9 @@ function build(){
   `गुणवत्ता: ${videoQuality}\n`+
   `पात्र:\n`+
   characters.map(c =>
-    `नाम: ${c.name}, उम्र: ${c.age}, बाल: ${c.hair}, कपड़े: ${c.outfit}, फोटो चुनी: ${c.hasPhoto ? "हाँ" : "नहीं"}`
+    
+     `नाम: ${c.name}, उम्र: ${c.age}, बाल: ${c.hair}, कपड़े: ${c.outfit}, फोटो चुनी: ${c.hasPhoto ? "हाँ" : "नहीं"}, पहचान: ${c.lockIdentity ? "पूरी पहचान लॉक" : [c.lockFace ? "चेहरा लॉक" : "चेहरा बदल सकता है", c.lockHair ? "बाल लॉक" : "बाल बदल सकते हैं", c.lockOutfit ? "कपड़े लॉक" : "कपड़े बदल सकते हैं"].join(", ")}`
+
   ).join("\n") + "\n\n";
 
  selected.forEach((index,i)=>{
