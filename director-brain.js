@@ -675,14 +675,7 @@
        });
      });
 
-     if (correctionPlan.length === 0) {
-       correctionPlan.push({
-         number: 1,
-         priority: "low",
-         issue: "कोई शुरुआती कमी नहीं मिली।",
-         action: "आगे की विस्तृत जाँच करें।"
-       });
-     }
+ 
 
      return {
        success: true,
