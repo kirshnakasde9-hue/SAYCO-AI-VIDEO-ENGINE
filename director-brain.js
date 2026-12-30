@@ -778,7 +778,7 @@
 (function (root) {
   "use strict";
 
-  const brain = root.MRSAYCO_DIRECTOR_BRAIN;
+  const brain = root.MRSaycoDirectorBrain
 
   if (!brain || typeof brain.createCorrectionDraft !== "function") {
     console.warn("Correction Approval V1: Director Brain or Correction Draft not found.");
@@ -852,7 +852,7 @@
 /* CORRECTION APPROVAL V1 - COMPATIBILITY FIX */
 
 (function (root) {
-  const brain = root.MRSAYCO_DIRECTOR_BRAIN;
+  const brain = root.MRSaycoDirectorBrain
 
   if (!brain || !brain.correctionApproval) return;
 
@@ -893,7 +893,7 @@
    ========================================= */
 
 (function (root) {
-  const brain = root.MRSAYCO_DIRECTOR_BRAIN;
+  const brain = root.MRSaycoDirectorBrain
 
   if (!brain || !brain.correctionApproval) return;
 
