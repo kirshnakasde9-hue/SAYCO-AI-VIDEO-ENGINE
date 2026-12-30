@@ -410,7 +410,70 @@ function build(){
 
 $("make").addEventListener("click",build);
 
+$("deepQualityCheck").addEventListener("click", function () {
+  const resultBox = $("qualityResult");
 
+  try {
+    resultBox.textContent = "जाँच चल रही है...";
+
+    const brain = window.MRSaycoDirectorBrain;
+
+    if (!brain || typeof brain.deepQualityCheck !== "function") {
+      throw new Error("Director Brain या Deep Quality Checker नहीं मिला।");
+    }
+
+    const seconds = Number($("duration").value);
+    const count = seconds === 30 ? 4 : seconds === 45 ? 6 : 8;
+
+    const selected = count === 4
+      ? [0, 2, 4, 7]
+      : scenes.slice(0, count).map((_, i) => i);
+
+    const durations = getDurations(seconds, count);
+
+    const characters = [...document.querySelectorAll(".character-card")].map(card => ({
+      name: card.querySelector(".char-name").value.trim()
+    }));
+
+    const dialogues = [...document.querySelectorAll(".character-card")]
+      .filter(card => card.querySelector(".char-dialogue").value.trim())
+      .map(card => ({
+        speaker: card.querySelector(".char-name").value.trim(),
+        text: card.querySelector(".char-dialogue").value.trim(),
+        emotion: "निर्धारित नहीं"
+      }));
+
+    const sceneData = selected.map((index, i) => ({
+      ...scenes[index],
+      location: scenes[index].location || "निर्धारित नहीं",
+      duration: durations[i]
+    }));
+
+    const data = {
+      story: $("story").value.trim(),
+      characters,
+      scenes: sceneData,
+      dialogues
+    };
+
+    const quality = brain.deepQualityCheck(data);
+
+    let corrections = null;
+    if (brain.correctionApproval &&
+        typeof brain.correctionApproval.review === "function") {
+      corrections = brain.correctionApproval.review(data);
+    }
+
+    resultBox.textContent = JSON.stringify({
+      qualityCheck: quality,
+      correctionProposals: corrections,
+      automaticChangesMade: false
+    }, null, 2);
+
+  } catch (error) {
+    resultBox.textContent = "जाँच में Error आया:\n" + error.message;
+  }
+});
 $("copy").addEventListener("click",async()=>{
  try{
   await navigator.clipboard.writeText($("output").textContent);
