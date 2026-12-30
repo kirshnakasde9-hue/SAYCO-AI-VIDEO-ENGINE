@@ -978,3 +978,130 @@
   };
 
 })(globalThis);
+/* =========================================
+   MR SAYCO - DIRECTOR BRAIN CONNECTION FIX V1
+   ========================================= */
+
+(function (root) {
+  "use strict";
+
+  const brain = root.MRSaycoDirectorBrain;
+
+  if (!brain || typeof brain.createCorrectionDraft !== "function") {
+    console.error("Director Brain connection failed.");
+    return;
+  }
+
+  // पुराने मॉड्यूल के नाम को सही Brain से जोड़ना
+  root.MRSAYCO_DIRECTOR_BRAIN = brain;
+
+  brain.correctionApproval = {
+    version: "1.1",
+
+    review: function (data) {
+      const draft = brain.createCorrectionDraft(data);
+      const items = draft && draft.proposals;
+
+      if (!Array.isArray(items)) {
+        return {
+          success: false,
+          proposals: [],
+          message: "सुधार प्रस्ताव उपलब्ध नहीं हैं।"
+        };
+      }
+
+      return {
+        success: true,
+        requiresApproval: true,
+        originalDataPreserved: true,
+        proposals: items.map(function (item, index) {
+          return {
+            id: "correction_" + (index + 1),
+            category: item.category || "general",
+            issue: item.originalIssue || "",
+            suggestion: item.suggestedFix || "",
+            status: "Pending",
+            applied: false
+          };
+        })
+      };
+    },
+
+    decide: function (proposals, id, decision) {
+      if (!Array.isArray(proposals)) {
+        return { success: false, message: "Invalid proposals." };
+      }
+
+      if (decision !== "Approved" && decision !== "Rejected") {
+        return { success: false, message: "Invalid decision." };
+      }
+
+      const found = proposals.some(item => item.id === id);
+
+      return {
+        success: found,
+        proposals: proposals.map(item =>
+          item.id === id
+            ? { ...item, status: decision, applied: false }
+            : item
+        ),
+        message: found
+          ? "Decision recorded. Story unchanged."
+          : "Correction not found."
+      };
+    }
+  };
+
+  brain.testCorrectionApproval = function () {
+    const sample = { story: "Original test story" };
+    const before = JSON.stringify(sample);
+
+    const oldDraft = brain.createCorrectionDraft;
+
+    try {
+      brain.createCorrectionDraft = function () {
+        return {
+          success: true,
+          proposals: [{
+            category: "dialogue",
+            originalIssue: "Test issue",
+            suggestedFix: "Test suggestion"
+          }]
+        };
+      };
+
+      const review = brain.correctionApproval.review(sample);
+
+      const approved = brain.correctionApproval.decide(
+        review.proposals, "correction_1", "Approved"
+      );
+
+      const rejected = brain.correctionApproval.decide(
+        review.proposals, "correction_1", "Rejected"
+      );
+
+      const tests = {
+        pending: review.success &&
+          review.proposals[0].status === "Pending",
+        approval: approved.success &&
+          approved.proposals[0].status === "Approved",
+        rejection: rejected.success &&
+          rejected.proposals[0].status === "Rejected",
+        originalPreserved: JSON.stringify(sample) === before
+      };
+
+      return {
+        success: Object.values(tests).every(Boolean),
+        tests: tests,
+        automaticChangesMade: false
+      };
+
+    } catch (error) {
+      return { success: false, message: error.message };
+
+    } finally {
+      brain.createCorrectionDraft = oldDraft;
+    }
+  };
+
+})(globalThis);
