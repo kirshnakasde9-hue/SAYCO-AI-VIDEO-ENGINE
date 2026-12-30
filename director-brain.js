@@ -849,3 +849,42 @@
   };
 
 })(globalThis);
+/* CORRECTION APPROVAL V1 - COMPATIBILITY FIX */
+
+(function (root) {
+  const brain = root.MRSAYCO_DIRECTOR_BRAIN;
+
+  if (!brain || !brain.correctionApproval) return;
+
+  brain.correctionApproval.review = function (data) {
+    const draft = brain.createCorrectionDraft(data);
+
+    const items = draft && (
+      draft.proposals || draft.corrections
+    );
+
+    if (!Array.isArray(items)) {
+      return {
+        success: false,
+        message: "Correction proposals not available.",
+        proposals: []
+      };
+    }
+
+    return {
+      success: true,
+      requiresApproval: true,
+      originalDataPreserved: true,
+      proposals: items.map(function (item, index) {
+        return {
+          id: "correction_" + (index + 1),
+          category: item.category || "general",
+          issue: item.originalIssue || item.issue || "",
+          suggestion: item.suggestedFix || item.suggestion || "",
+          status: "Pending",
+          applied: false
+        };
+      })
+    };
+  };
+})(globalThis);
