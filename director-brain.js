@@ -631,3 +631,74 @@
    };
 
  })(globalThis);
+ // ==========================================
+ // MR SAYCO - SELF CORRECTION INTELLIGENCE V1
+ // ==========================================
+
+ (function (global) {
+   "use strict";
+
+   const brain = global.MRSaycoDirectorBrain;
+
+   if (!brain || typeof brain.deepQualityCheck !== "function") {
+     console.error("Deep Quality Checker नहीं मिला।");
+     return;
+   }
+
+   brain.selfCorrectionReview = function (data = {}) {
+
+     const review = brain.deepQualityCheck(data);
+
+     const correctionPlan = [];
+
+     const errors = Array.isArray(review.errors)
+       ? review.errors : [];
+
+     const warnings = Array.isArray(review.warnings)
+       ? review.warnings : [];
+
+     errors.forEach((message, index) => {
+       correctionPlan.push({
+         number: index + 1,
+         priority: "high",
+         issue: message,
+         action: "इस गलती को ठीक करना जरूरी है।"
+       });
+     });
+
+     warnings.forEach((message, index) => {
+       correctionPlan.push({
+         number: errors.length + index + 1,
+         priority: "medium",
+         issue: message,
+         action: "इस जानकारी की समीक्षा करके सुधार करें।"
+       });
+     });
+
+     if (correctionPlan.length === 0) {
+       correctionPlan.push({
+         number: 1,
+         priority: "low",
+         issue: "कोई शुरुआती कमी नहीं मिली।",
+         action: "आगे की विस्तृत जाँच करें।"
+       });
+     }
+
+     return {
+       success: true,
+
+       originalDataPreserved: true,
+
+       qualityStatus: review.status,
+
+       totalIssues: errors.length + warnings.length,
+
+       correctionPlan,
+
+       automaticChangesMade: false,
+
+       message: "सुधार की योजना तैयार है।"
+     };
+   };
+
+ })(globalThis);
