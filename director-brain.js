@@ -702,3 +702,72 @@
    };
 
  })(globalThis);
+// ==========================================
+// MR SAYCO - SELF CORRECTION INTELLIGENCE V1.1
+// ==========================================
+
+(function (global) {
+  "use strict";
+
+  const brain = global.MRSaycoDirectorBrain;
+
+  if (!brain || typeof brain.selfCorrectionReview !== "function") {
+    console.error("Self Correction V1 नहीं मिला।");
+    return;
+  }
+
+  brain.createCorrectionDraft = function (data = {}) {
+    const review = brain.selfCorrectionReview(data);
+
+    if (!review || !Array.isArray(review.correctionPlan)) {
+      return {
+        success: false,
+        message: "सुधार योजना तैयार नहीं हो सकी।"
+      };
+    }
+
+    const proposals = review.correctionPlan.map((item) => {
+      const issue = String(item.issue || "").toLowerCase();
+
+      let category = "general";
+      let suggestion = "इस समस्या की समीक्षा करके उचित सुधार करें।";
+
+      if (/character|पात्र|चेहरा|पहचान/.test(issue)) {
+        category = "character";
+        suggestion = "पात्र की पहचान और उसके विवरण को जाँचकर एक जैसा रखें।";
+      } else if (/dialogue|डायलॉग|संवाद/.test(issue)) {
+        category = "dialogue";
+        suggestion = "संवाद किस पात्र का है और उसका भाव क्या है, इसकी जाँच करें।";
+      } else if (/scene|सीन|क्रम/.test(issue)) {
+        category = "scene";
+        suggestion = "सीन का क्रम और कहानी से उसका संबंध जाँचें।";
+      } else if (/camera|कैमरा/.test(issue)) {
+        category = "camera";
+        suggestion = "सीन के अनुसार कैमरा एंगल और मूवमेंट तय करें।";
+      } else if (/time|duration|समय|अवधि/.test(issue)) {
+        category = "timing";
+        suggestion = "सीन की अवधि और कुल वीडियो समय जाँचें।";
+      }
+
+      return {
+        issueNumber: item.number,
+        priority: item.priority,
+        category,
+        originalIssue: item.issue,
+        suggestedFix: suggestion,
+        requiresApproval: true,
+        applied: false
+      };
+    });
+
+    return {
+      success: true,
+      totalProposals: proposals.length,
+      proposals,
+      originalDataPreserved: true,
+      automaticChangesMade: false,
+      message: "सुधार के प्रस्ताव तैयार हैं।"
+    };
+  };
+
+})(globalThis);
