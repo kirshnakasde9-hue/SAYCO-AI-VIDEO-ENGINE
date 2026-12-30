@@ -479,3 +479,155 @@
   global.MRSaycoDirectorIntelligence = brain;
 
 })(globalThis);
+ // ==========================================
+ // MR SAYCO - DEEP QUALITY CHECKER V1.1
+ // ==========================================
+
+ (function (global) {
+   "use strict";
+
+   const brain = global.MRSaycoDirectorBrain;
+
+   if (!brain) {
+     console.error("Director Brain नहीं मिला।");
+     return;
+   }
+
+   brain.deepQualityCheck = function (data = {}) {
+
+     if (!data || typeof data !== "object" || Array.isArray(data)) {
+       return {
+         success: false,
+         errors: ["जाँच के लिए सही डेटा उपलब्ध नहीं है।"],
+         warnings: [],
+         suggestions: [],
+         status: "invalid_data"
+       };
+     }
+
+     const errors = [];
+     const warnings = [];
+     const suggestions = [];
+
+     const story = typeof data.story === "string"
+       ? data.story.trim()
+       : "";
+
+     const characters = Array.isArray(data.characters)
+       ? data.characters.filter(c => c && typeof c === "object")
+       : [];
+
+     const scenes = Array.isArray(data.scenes)
+       ? data.scenes.filter(s => s && typeof s === "object")
+       : [];
+
+     const dialogues = Array.isArray(data.dialogues)
+       ? data.dialogues.filter(d => d && typeof d === "object")
+       : [];
+
+     // STORY CHECK
+     if (!story) {
+       errors.push("कहानी उपलब्ध नहीं है।");
+     }
+
+     // CHARACTER CHECK
+     if (characters.length === 0) {
+       warnings.push("पात्रों की सूची खाली है।");
+     }
+
+     characters.forEach((character, index) => {
+       if (!String(character.name || "").trim()) {
+         errors.push(`पात्र ${index + 1} का नाम नहीं है।`);
+       }
+     });
+
+     // SCENE CHECK
+     if (scenes.length === 0) {
+       warnings.push("कोई सीन उपलब्ध नहीं है।");
+     }
+
+     scenes.forEach((scene, index) => {
+       const number = index + 1;
+
+       if (!String(scene.action || "").trim()) {
+         errors.push(`सीन ${number} में एक्शन नहीं है।`);
+       }
+
+       if (!String(scene.location || "").trim()) {
+         warnings.push(`सीन ${number} की लोकेशन नहीं है।`);
+       }
+
+       if (!String(scene.camera || "").trim()) {
+         warnings.push(`सीन ${number} का कैमरा एंगल नहीं है।`);
+       }
+
+       if (!scene.duration) {
+         warnings.push(`सीन ${number} की अवधि नहीं दी गई।`);
+       }
+     });
+
+     // DIALOGUE CHECK
+     dialogues.forEach((dialogue, index) => {
+       const number = index + 1;
+
+       if (!String(dialogue.speaker || "").trim()) {
+         errors.push(`डायलॉग ${number} का वक्ता नहीं है।`);
+       }
+
+       if (!String(dialogue.text || "").trim()) {
+         errors.push(`डायलॉग ${number} खाली है।`);
+       }
+
+       if (!String(dialogue.emotion || "").trim()) {
+         warnings.push(`डायलॉग ${number} की भावना नहीं दी गई।`);
+       }
+     });
+
+     // CHARACTER NAME MATCH CHECK
+     const characterNames = characters
+       .map(c => String(c.name || "").trim().toLowerCase())
+       .filter(Boolean);
+
+     dialogues.forEach((dialogue, index) => {
+       const speaker = String(dialogue.speaker || "")
+         .trim()
+         .toLowerCase();
+
+       if (
+         speaker &&
+         characterNames.length > 0 &&
+         !characterNames.includes(speaker)
+       ) {
+         errors.push(
+           `डायलॉग ${index + 1} का वक्ता पात्रों की सूची में नहीं है।`
+         );
+       }
+     });
+
+     // FINAL REVIEW
+     if (errors.length === 0 && warnings.length === 0) {
+       suggestions.push("प्रारंभिक जाँच में कोई कमी नहीं मिली।");
+     }
+
+     return {
+       success: errors.length === 0,
+
+       report: {
+         totalCharacters: characters.length,
+         totalScenes: scenes.length,
+         totalDialogues: dialogues.length
+       },
+
+       errors,
+       warnings,
+       suggestions,
+
+       status: errors.length > 0
+         ? "needs_correction"
+         : warnings.length > 0
+           ? "needs_review"
+           : "initial_check_passed"
+     };
+   };
+
+ })(globalThis);
