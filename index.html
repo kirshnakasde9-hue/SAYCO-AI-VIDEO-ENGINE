@@ -410,6 +410,64 @@ function build(){
 
 $("make").addEventListener("click",build);
 
+$("deepQualityCheck").addEventListener("click", function () {
+  const brain = window.MRSaycoDirectorBrain;
+  const resultBox = $("qualityResult");
+
+  if (!brain || typeof brain.deepQualityCheck !== "function") {
+    resultBox.textContent = "Deep Quality Checker उपलब्ध नहीं है।";
+    return;
+  }
+
+  const seconds = Number($("duration").value);
+  const count = seconds === 30 ? 4 : seconds === 45 ? 6 : 8;
+  const selected = count === 4
+    ? [0, 2, 4, 7]
+    : scenes.slice(0, count).map((_, i) => i);
+
+  const durations = getDurations(seconds, count);
+
+  const characters = [
+    ...document.querySelectorAll(".character-card")
+  ].map(card => ({
+    name: card.querySelector(".char-name").value.trim()
+  }));
+
+  const dialogues = [
+    ...document.querySelectorAll(".character-card")
+  ].filter(card =>
+    card.querySelector(".char-dialogue").value.trim()
+  ).map(card => ({
+    speaker: card.querySelector(".char-name").value.trim(),
+    text: card.querySelector(".char-dialogue").value.trim(),
+    emotion: ""
+  }));
+
+  const sceneData = selected.map((index, i) => ({
+    ...scenes[index],
+    location: scenes[index].location || "",
+    duration: durations[i]
+  }));
+
+  const data = {
+    story: $("story").value.trim(),
+    characters,
+    scenes: sceneData,
+    dialogues
+  };
+
+  const quality = brain.deepQualityCheck(data);
+  const corrections = brain.correctionApproval
+    ? brain.correctionApproval.review(data)
+    : null;
+
+  resultBox.textContent = JSON.stringify({
+    qualityCheck: quality,
+    correctionProposals: corrections,
+    automaticChangesMade: false
+  }, null, 2);
+});
+
 $("copy").addEventListener("click",async()=>{
  try{
   await navigator.clipboard.writeText($("output").textContent);
