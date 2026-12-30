@@ -888,3 +888,93 @@
     };
   };
 })(globalThis);
+/* =========================================
+   CORRECTION APPROVAL TESTING V1
+   ========================================= */
+
+(function (root) {
+  const brain = root.MRSAYCO_DIRECTOR_BRAIN;
+
+  if (!brain || !brain.correctionApproval) return;
+
+  brain.testCorrectionApproval = function () {
+    const originalDraftFunction = brain.createCorrectionDraft;
+
+    const sampleData = {
+      story: "Test story - original content"
+    };
+
+    const originalSnapshot = JSON.stringify(sampleData);
+
+    try {
+      brain.createCorrectionDraft = function () {
+        return {
+          success: true,
+          proposals: [{
+            category: "dialogue",
+            originalIssue: "Test issue",
+            suggestedFix: "Test suggestion"
+          }]
+        };
+      };
+
+      const review = brain.correctionApproval.review(sampleData);
+
+      const pendingWorks =
+        review.success &&
+        review.proposals[0].status === "Pending";
+
+      const approved = brain.correctionApproval.decide(
+        review.proposals,
+        "correction_1",
+        "Approved"
+      );
+
+      const approvalWorks =
+        approved.success &&
+        approved.proposals[0].status === "Approved" &&
+        approved.proposals[0].applied === false;
+
+      const rejected = brain.correctionApproval.decide(
+        review.proposals,
+        "correction_1",
+        "Rejected"
+      );
+
+      const rejectionWorks =
+        rejected.success &&
+        rejected.proposals[0].status === "Rejected" &&
+        rejected.proposals[0].applied === false;
+
+      const originalPreserved =
+        JSON.stringify(sampleData) === originalSnapshot;
+
+      return {
+        success:
+          pendingWorks &&
+          approvalWorks &&
+          rejectionWorks &&
+          originalPreserved,
+
+        tests: {
+          pendingStatus: pendingWorks,
+          approval: approvalWorks,
+          rejection: rejectionWorks,
+          originalStoryPreserved: originalPreserved
+        },
+
+        automaticChangesMade: false
+      };
+
+    } catch (error) {
+      return {
+        success: false,
+        message: error.message
+      };
+
+    } finally {
+      brain.createCorrectionDraft = originalDraftFunction;
+    }
+  };
+
+})(globalThis);
