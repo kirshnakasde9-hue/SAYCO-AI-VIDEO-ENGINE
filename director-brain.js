@@ -771,3 +771,81 @@
   };
 
 })(globalThis);
+/* =========================================
+   CORRECTION APPROVAL SYSTEM V1
+   ========================================= */
+
+(function (root) {
+  "use strict";
+
+  const brain = root.MRSAYCO_DIRECTOR_BRAIN;
+
+  if (!brain || typeof brain.createCorrectionDraft !== "function") {
+    console.warn("Correction Approval V1: Director Brain or Correction Draft not found.");
+    return;
+  }
+
+  brain.correctionApproval = {
+    version: "1.0",
+
+    review: function (data) {
+      const draft = brain.createCorrectionDraft(data);
+
+      if (!draft || !Array.isArray(draft.corrections)) {
+        return {
+          success: false,
+          message: "Correction proposals not available.",
+          proposals: []
+        };
+      }
+
+      return {
+        success: true,
+        requiresApproval: true,
+        originalDataPreserved: true,
+        proposals: draft.corrections.map(function (item, index) {
+          return {
+            id: "correction_" + (index + 1),
+            category: item.category || "general",
+            issue: item.issue || "",
+            suggestion: item.suggestion || "",
+            status: "Pending",
+            applied: false
+          };
+        })
+      };
+    },
+
+    decide: function (proposals, correctionId, decision) {
+      if (!Array.isArray(proposals)) {
+        return { success: false, message: "Invalid proposals." };
+      }
+
+      if (decision !== "Approved" && decision !== "Rejected") {
+        return { success: false, message: "Invalid decision." };
+      }
+
+      const updated = proposals.map(function (item) {
+        if (item.id !== correctionId) return item;
+
+        return Object.assign({}, item, {
+          status: decision,
+          applied: false
+        });
+      });
+
+      const found = proposals.some(function (item) {
+        return item.id === correctionId;
+      });
+
+      return {
+        success: found,
+        proposals: updated,
+        message: found
+          ? "Approval decision recorded. No story changes were applied."
+          : "Correction ID not found."
+      };
+    }
+  };
+
+})(globalThis);
