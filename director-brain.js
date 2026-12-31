@@ -1168,3 +1168,161 @@
   };
 
 })(globalThis);
+
+
+/* ==========================================
+   MR SAYCO - SMART DIALOGUE INTELLIGENCE V1
+   ========================================== */
+
+(function (global) {
+  "use strict";
+
+  const normalize = (text) =>
+    String(text || "")
+      .trim()
+      .replace(/\s+/g, " ")
+      .toLowerCase();
+
+  const checkDuplicate = (text, existingDialogues = []) => {
+    const current = normalize(text);
+
+    if (!current) return false;
+
+    return existingDialogues.some((item) => {
+      const oldText =
+        typeof item === "string"
+          ? item
+          : item && item.text;
+
+      return normalize(oldText) === current;
+    });
+  };
+
+  const processScene = (input = {}, existingDialogues = []) => {
+    const mode = input.mode || "manual";
+    const manualText = String(input.manualText || "");
+    const aiSuggestion = String(input.aiSuggestion || "");
+
+    if (mode === "no_dialogue") {
+      return {
+        success: true,
+        mode,
+        text: "",
+        status: "silent",
+        requiresApproval: false
+      };
+    }
+
+    if (mode === "manual") {
+      if (!manualText.trim()) {
+        return {
+          success: false,
+          mode,
+          text: "",
+          status: "missing_dialogue",
+          message: "मैनुअल डायलॉग उपलब्ध नहीं है।"
+        };
+      }
+
+      if (checkDuplicate(manualText, existingDialogues)) {
+        return {
+          success: false,
+          mode,
+          text: manualText,
+          status: "duplicate",
+          message: "यह डायलॉग पहले से मौजूद है।"
+        };
+      }
+
+      return {
+        success: true,
+        mode,
+        text: manualText,
+        status: "ready",
+        requiresApproval: false
+      };
+    }
+
+    if (mode === "ai_generate") {
+      if (!aiSuggestion.trim()) {
+        return {
+          success: false,
+          mode,
+          text: "",
+          status: "waiting_for_suggestion",
+          message: "AI डायलॉग सुझाव अभी उपलब्ध नहीं है।"
+        };
+      }
+
+      if (!input.approved) {
+        return {
+          success: true,
+          mode,
+          text: "",
+          suggestion: aiSuggestion,
+          status: "pending_approval",
+          requiresApproval: true
+        };
+      }
+
+      if (checkDuplicate(aiSuggestion, existingDialogues)) {
+        return {
+          success: false,
+          mode,
+          text: "",
+          suggestion: aiSuggestion,
+          status: "duplicate",
+          message: "यह AI डायलॉग पहले से मौजूद है।"
+        };
+      }
+
+      return {
+        success: true,
+        mode,
+        text: aiSuggestion,
+        status: "approved",
+        requiresApproval: false
+      };
+    }
+
+    return {
+      success: false,
+      mode,
+      text: "",
+      status: "invalid_mode",
+      message: "डायलॉग मोड सही नहीं है।"
+    };
+  };
+
+  global.MRSaycoSmartDialogueV1 = {
+    version: "1.0",
+
+    processScene,
+
+    approveSuggestion: (draft, existingDialogues = []) => {
+      if (
+        !draft ||
+        draft.mode !== "ai_generate" ||
+        draft.status !== "pending_approval"
+      ) {
+        return {
+          success: false,
+          status: "invalid_approval"
+        };
+      }
+
+      return processScene(
+        {
+          mode: "ai_generate",
+          aiSuggestion: draft.suggestion,
+          approved: true
+        },
+        existingDialogues
+      );
+    },
+
+    checkDuplicate
+  };
+
+})(globalThis);
+
