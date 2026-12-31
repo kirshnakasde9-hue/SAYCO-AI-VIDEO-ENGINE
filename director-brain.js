@@ -1098,3 +1098,73 @@
   };
 
 })(globalThis);
+// ==========================================
+// MR SAYCO - AI FIGHT DIRECTOR V1
+// ==========================================
+
+(function (root) {
+  "use strict";
+
+  const brain = root.MRSaycoDirectorBrain;
+
+  if (!brain) return;
+
+  brain.analyzeFightScenes = function (data = {}) {
+    const scenes = Array.isArray(data.scenes)
+      ? data.scenes : [];
+
+    const characters = Array.isArray(data.characters)
+      ? data.characters : [];
+
+    const results = [];
+
+    scenes.forEach((scene, index) => {
+      const warnings = [];
+      const suggestions = [];
+
+      if (!scene.action) {
+        warnings.push("एक्शन विवरण उपलब्ध नहीं है।");
+      }
+
+      if (!scene.camera) {
+        warnings.push("कैमरा एंगल निर्धारित नहीं है।");
+      }
+
+      if (!scene.visual) {
+        warnings.push("सीन का दृश्य विवरण उपलब्ध नहीं है।");
+      }
+
+      if (index > 0 && !scene.name) {
+        warnings.push("सीन का नाम निर्धारित नहीं है।");
+      }
+
+      if (characters.length === 0) {
+        warnings.push("कोई किरदार उपलब्ध नहीं है।");
+      }
+
+      suggestions.push(
+        "किरदारों की पहचान और दृश्य निरंतरता जाँचें।"
+      );
+
+      suggestions.push(
+        "कैमरा मूवमेंट और एक्शन की गति में तालमेल रखें।"
+      );
+
+      results.push({
+        sceneNumber: index + 1,
+        warnings,
+        suggestions,
+        status: warnings.length ? "needs_review" : "ready"
+      });
+    });
+
+    return {
+      success: true,
+      totalScenes: scenes.length,
+      results,
+      requiresApproval: true,
+      automaticChangesMade: false
+    };
+  };
+
+})(globalThis);
