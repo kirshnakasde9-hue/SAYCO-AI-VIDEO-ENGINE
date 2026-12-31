@@ -362,6 +362,78 @@ const scenes = [
  voice:"यह है एक योद्धा की कहानी... जिसकी लड़ाई अभी बाकी है!"
 }
 ];
+ // MULTI-CHARACTER SCENE SELECTION V1
+const sceneCharacterAssignments = {};
+
+function renderSceneCharacterSelector() {
+  let panel = document.getElementById("sceneCharacterSelector");
+
+  if (!panel) {
+    panel = document.createElement("section");
+    panel.id = "sceneCharacterSelector";
+    panel.className = "output";
+    document.querySelector(".settings").after(panel);
+  }
+
+  panel.innerHTML = "<h2>हर सीन के कैरेक्टर चुनें</h2>";
+
+  const cards = [
+    ...document.querySelectorAll(".character-card")
+  ];
+
+  scenes.forEach((scene, sceneIndex) => {
+    const section = document.createElement("div");
+    section.className = "character-card";
+
+    const heading = document.createElement("h3");
+    heading.textContent = scene.name;
+    section.appendChild(heading);
+
+    if (!sceneCharacterAssignments[sceneIndex]) {
+      sceneCharacterAssignments[sceneIndex] =
+        cards.map((card, index) => index);
+    }
+
+    cards.forEach((card, characterIndex) => {
+      const name = card.querySelector(".char-name").value.trim()
+        || `कैरेक्टर ${characterIndex + 1}`;
+
+      const label = document.createElement("label");
+      const checkbox = document.createElement("input");
+
+      checkbox.type = "checkbox";
+      checkbox.checked =
+        sceneCharacterAssignments[sceneIndex].includes(characterIndex);
+
+      checkbox.addEventListener("change", () => {
+        let selected = sceneCharacterAssignments[sceneIndex];
+
+        if (checkbox.checked) {
+          if (!selected.includes(characterIndex)) {
+            selected.push(characterIndex);
+          }
+        } else {
+          sceneCharacterAssignments[sceneIndex] =
+            selected.filter(index => index !== characterIndex);
+        }
+      });
+
+      label.appendChild(checkbox);
+      label.appendChild(document.createTextNode(" " + name));
+      section.appendChild(label);
+    });
+
+    panel.appendChild(section);
+  });
+}
+
+renderSceneCharacterSelector();
+
+new MutationObserver(() => {
+  renderSceneCharacterSelector();
+}).observe(document.getElementById("characters"), {
+  childList: true
+});
 
 function getDurations(total,count){
  const base=Math.floor(total/count);
