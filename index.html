@@ -347,9 +347,7 @@ function getDurations(total,count){
   (_,i)=>base+(i<extra?1:0)
  );
 }
-
-function build(){
- function processSmartDialogues(){
+function processSmartDialogues(){
   const smart = window.MRSaycoSmartDialogueV1;
 
   if(!smart || typeof smart.processScene !== "function"){
@@ -383,6 +381,8 @@ function build(){
 
   return results;
 }
+function build(){
+ 
   const characters = [
     ...document.querySelectorAll(".character-card")
   ].map(card => ({
