@@ -467,11 +467,67 @@ $("deepQualityCheck").addEventListener("click", function () {
       corrections = brain.correctionApproval.review(data);
     }
 
-    resultBox.textContent = JSON.stringify({
-      qualityCheck: quality,
-      correctionProposals: corrections,
-      automaticChangesMade: false
-    }, null, 2);
+   resultBox.textContent = JSON.stringify({
+  qualityCheck: quality,
+  automaticChangesMade: false
+}, null, 2);
+
+const panel = $("correctionApprovalPanel");
+panel.textContent = "";
+
+if (!corrections || !corrections.success ||
+    !Array.isArray(corrections.proposals) ||
+    corrections.proposals.length === 0) {
+  panel.textContent = "अभी कोई सुधार प्रस्ताव नहीं है।";
+} else {
+  let proposals = corrections.proposals;
+
+  function showProposals() {
+    panel.textContent = "सुधार प्रस्ताव (आपकी मंजूरी जरूरी है):";
+
+    proposals.forEach(item => {
+      const card = document.createElement("div");
+      card.style.marginTop = "14px";
+      card.style.padding = "12px";
+      card.style.border = "1px solid #3a4967";
+      card.style.borderRadius = "10px";
+
+      const issue = document.createElement("p");
+      issue.textContent = "समस्या: " + item.issue;
+
+      const suggestion = document.createElement("p");
+      suggestion.textContent = "सुझाव: " + item.suggestion;
+
+      const status = document.createElement("p");
+      status.textContent = "स्थिति: " + item.status;
+
+      const approve = document.createElement("button");
+      approve.textContent = "Approve";
+
+      const reject = document.createElement("button");
+      reject.textContent = "Reject";
+
+      approve.addEventListener("click", () => decide(item.id, "Approved"));
+      reject.addEventListener("click", () => decide(item.id, "Rejected"));
+
+      card.append(issue, suggestion, status, approve, reject);
+      panel.appendChild(card);
+    });
+  }
+
+  function decide(id, decision) {
+    const result = brain.correctionApproval.decide(
+      proposals, id, decision
+    );
+
+    if (result.success) {
+      proposals = result.proposals;
+      showProposals();
+    }
+  }
+
+  showProposals();
+}
 
   } catch (error) {
     resultBox.textContent = "जाँच में Error आया:\n" + error.message;
