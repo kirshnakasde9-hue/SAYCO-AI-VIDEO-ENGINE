@@ -535,7 +535,39 @@ if (!corrections || !corrections.success ||
 
   showProposals();
 }
+$("analyzeFight").addEventListener("click", function () {
+  const box = $("fightDirectorResult");
 
+  try {
+    const brain = window.MRSaycoDirectorBrain;
+
+    if (!brain ||
+        typeof brain.analyzeFightScenes !== "function") {
+      throw new Error("AI Fight Director नहीं मिला।");
+    }
+
+    const seconds = Number($("duration").value);
+    const count = seconds === 30 ? 4 : seconds === 45 ? 6 : 8;
+
+    const selected = count === 4
+      ? [0, 2, 4, 7]
+      : scenes.slice(0, count).map((_, i) => i);
+
+    const fightData = {
+      characters: [...document.querySelectorAll(".character-card")].map(card => ({
+        name: card.querySelector(".char-name").value.trim()
+      })),
+      scenes: selected.map(index => scenes[index])
+    };
+
+    const result = brain.analyzeFightScenes(fightData);
+
+    box.textContent = JSON.stringify(result, null, 2);
+
+  } catch (error) {
+    box.textContent = "Error: " + error.message;
+  }
+});
   } catch (error) {
     resultBox.textContent = "जाँच में Error आया:\n" + error.message;
   }
