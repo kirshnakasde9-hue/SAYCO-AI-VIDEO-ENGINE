@@ -386,7 +386,7 @@ function build(){
  
   const characters = [
     ...document.querySelectorAll(".character-card")
-  ].map(card => ({
+  ].map((card, index) => ({
        name: card.querySelector(".char-name").value.trim(),
     age: card.querySelector(".char-age").value.trim(),
     hair: card.querySelector(".char-hair").value.trim(),
