@@ -553,6 +553,12 @@ function build(){
 
  selected.forEach((index,i)=>{
   const s=scenes[index];
+  const sceneCharacters = (
+  sceneCharacterAssignments[index] ||
+  characters.map((_, characterIndex) => characterIndex)
+)
+.map(characterIndex => characters[characterIndex])
+.filter(Boolean);
 
   out+=
  `सीन ${i+1} - ${s.name} (${durations[i]} सेकंड)\n`+
