@@ -349,6 +349,40 @@ function getDurations(total,count){
 }
 
 function build(){
+ function processSmartDialogues(){
+  const smart = window.MRSaycoSmartDialogueV1;
+
+  if(!smart || typeof smart.processScene !== "function"){
+    throw new Error("Smart Dialogue Intelligence नहीं मिला।");
+  }
+
+  const existingDialogues = [];
+  const results = [];
+
+  document.querySelectorAll(".character-card").forEach(card => {
+    const name = card.querySelector(".char-name").value.trim();
+    const mode = card.querySelector(".dialogue-mode").value;
+    const manualText = card.querySelector(".char-dialogue").value.trim();
+    const aiSuggestion = card.querySelector(".ai-dialogue").value.trim();
+
+    const result = smart.processScene({
+      mode,
+      manualText,
+      aiSuggestion
+    }, existingDialogues);
+
+    results.push({
+      speaker: name,
+      ...result
+    });
+
+    if(result.success && result.text){
+      existingDialogues.push(result.text);
+    }
+  });
+
+  return results;
+}
   const characters = [
     ...document.querySelectorAll(".character-card")
   ].map(card => ({
