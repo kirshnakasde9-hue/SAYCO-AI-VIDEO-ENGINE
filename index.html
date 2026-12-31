@@ -535,6 +535,11 @@ if (!corrections || !corrections.success ||
 
   showProposals();
 }
+  } catch (error) {
+    resultBox.textContent = "जाँच में Error आया:\n" + error.message;
+  }
+});
+
 $("analyzeFight").addEventListener("click", function () {
   const box = $("fightDirectorResult");
 
@@ -561,15 +566,10 @@ $("analyzeFight").addEventListener("click", function () {
     };
 
     const result = brain.analyzeFightScenes(fightData);
-
     box.textContent = JSON.stringify(result, null, 2);
 
   } catch (error) {
     box.textContent = "Error: " + error.message;
-  }
-});
-  } catch (error) {
-    resultBox.textContent = "जाँच में Error आया:\n" + error.message;
   }
 });
 $("copy").addEventListener("click",async()=>{
