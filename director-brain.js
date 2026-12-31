@@ -771,24 +771,36 @@
 (function (root) {
   "use strict";
 
-  const brain = root.MRSaycoDirectorBrain
+ // ==========================================
+// MR SAYCO - CORRECTION APPROVAL SYSTEM V2
+// ==========================================
 
-  if (!brain || typeof brain.createCorrectionDraft !== "function") {
-    console.warn("Correction Approval V1: Director Brain or Correction Draft not found.");
+(function (root) {
+  "use strict";
+
+  const brain = root.MRSaycoDirectorBrain;
+
+  if (!brain ||
+      typeof brain.createCorrectionDraft !== "function") {
+    console.error("Correction Approval: Director Brain नहीं मिला।");
     return;
   }
 
   brain.correctionApproval = {
-    version: "1.0",
+    version: "2.0",
 
-    review: function (data) {
+    review: function (data = {}) {
       const draft = brain.createCorrectionDraft(data);
+      const items = draft && draft.proposals;
 
-      if (!draft || !Array.isArray(draft.corrections)) {
+      if (!draft || draft.success === false ||
+          !Array.isArray(items)) {
         return {
           success: false,
-          message: "Correction proposals not available.",
-          proposals: []
+          requiresApproval: true,
+          originalDataPreserved: true,
+          proposals: [],
+          message: "सुधार प्रस्ताव तैयार नहीं हो सके।"
         };
       }
 
@@ -796,12 +808,14 @@
         success: true,
         requiresApproval: true,
         originalDataPreserved: true,
-        proposals: draft.corrections.map(function (item, index) {
+        automaticChangesMade: false,
+
+        proposals: items.map(function (item, index) {
           return {
             id: "correction_" + (index + 1),
             category: item.category || "general",
-            issue: item.issue || "",
-            suggestion: item.suggestion || "",
+            issue: item.originalIssue || "",
+            suggestion: item.suggestedFix || "",
             status: "Pending",
             applied: false
           };
@@ -809,95 +823,64 @@
       };
     },
 
-    decide: function (proposals, correctionId, decision) {
+    decide: function (proposals, id, decision) {
       if (!Array.isArray(proposals)) {
-        return { success: false, message: "Invalid proposals." };
-      }
-
-      if (decision !== "Approved" && decision !== "Rejected") {
-        return { success: false, message: "Invalid decision." };
-      }
-
-      const updated = proposals.map(function (item) {
-        if (item.id !== correctionId) return item;
-
-        return Object.assign({}, item, {
-          status: decision,
-          applied: false
-        });
-      });
-
-      const found = proposals.some(function (item) {
-        return item.id === correctionId;
-      });
-
-      return {
-        success: found,
-        proposals: updated,
-        message: found
-          ? "Approval decision recorded. No story changes were applied."
-          : "Correction ID not found."
-      };
-    }
-  };
-
-})(globalThis);
-/* CORRECTION APPROVAL V1 - COMPATIBILITY FIX */
-
-(function (root) {
-  const brain = root.MRSaycoDirectorBrain
-
-  if (!brain || !brain.correctionApproval) return;
-
-  brain.correctionApproval.review = function (data) {
-    const draft = brain.createCorrectionDraft(data);
-
-    const items = draft && (
-      draft.proposals || draft.corrections
-    );
-
-    if (!Array.isArray(items)) {
-      return {
-        success: false,
-        message: "Correction proposals not available.",
-        proposals: []
-      };
-    }
-
-    return {
-      success: true,
-      requiresApproval: true,
-      originalDataPreserved: true,
-      proposals: items.map(function (item, index) {
         return {
-          id: "correction_" + (index + 1),
-          category: item.category || "general",
-          issue: item.originalIssue || item.issue || "",
-          suggestion: item.suggestedFix || item.suggestion || "",
-          status: "Pending",
-          applied: false
+          success: false,
+          message: "प्रस्तावों की सूची सही नहीं है।"
         };
-      })
-    };
+      }
+
+      if (decision !== "Approved" &&
+          decision !== "Rejected") {
+        return {
+          success: false,
+          message: "गलत निर्णय।"
+        };
+      }
+
+      const found = proposals.some(item => item.id === id);
+
+      if (!found) {
+        return {
+          success: false,
+          proposals: proposals,
+          message: "प्रस्ताव नहीं मिला।"
+        };
+      }
+
+      return {
+        success: true,
+
+        proposals: proposals.map(item =>
+          item.id === id
+            ? {
+                ...item,
+                status: decision,
+                applied: false
+              }
+            : item
+        ),
+
+        message: decision === "Approved"
+          ? "मंजूरी दर्ज हुई। कहानी अभी नहीं बदली है।"
+          : "प्रस्ताव Reject कर दिया गया।"
+      };
+    }
   };
-})(globalThis);
-/* =========================================
-   CORRECTION APPROVAL TESTING V1
-   ========================================= */
 
-(function (root) {
-  const brain = root.MRSaycoDirectorBrain
-
-  if (!brain || !brain.correctionApproval) return;
+  // ========================================
+  // CORRECTION APPROVAL TEST
+  // ========================================
 
   brain.testCorrectionApproval = function () {
-    const originalDraftFunction = brain.createCorrectionDraft;
+    const originalDraft = brain.createCorrectionDraft;
 
-    const sampleData = {
-      story: "Test story - original content"
+    const sample = {
+      story: "यह मूल टेस्ट कहानी है।"
     };
 
-    const originalSnapshot = JSON.stringify(sampleData);
+    const before = JSON.stringify(sample);
 
     try {
       brain.createCorrectionDraft = function () {
@@ -905,16 +888,17 @@
           success: true,
           proposals: [{
             category: "dialogue",
-            originalIssue: "Test issue",
-            suggestedFix: "Test suggestion"
+            originalIssue: "टेस्ट समस्या",
+            suggestedFix: "टेस्ट सुधार सुझाव"
           }]
         };
       };
 
-      const review = brain.correctionApproval.review(sampleData);
+      const review = brain.correctionApproval.review(sample);
 
       const pendingWorks =
         review.success &&
+        review.proposals.length === 1 &&
         review.proposals[0].status === "Pending";
 
       const approved = brain.correctionApproval.decide(
@@ -940,147 +924,13 @@
         rejected.proposals[0].applied === false;
 
       const originalPreserved =
-        JSON.stringify(sampleData) === originalSnapshot;
-
-      return {
-        success:
-          pendingWorks &&
-          approvalWorks &&
-          rejectionWorks &&
-          originalPreserved,
-
-        tests: {
-          pendingStatus: pendingWorks,
-          approval: approvalWorks,
-          rejection: rejectionWorks,
-          originalStoryPreserved: originalPreserved
-        },
-
-        automaticChangesMade: false
-      };
-
-    } catch (error) {
-      return {
-        success: false,
-        message: error.message
-      };
-
-    } finally {
-      brain.createCorrectionDraft = originalDraftFunction;
-    }
-  };
-
-})(globalThis);
-/* =========================================
-   MR SAYCO - DIRECTOR BRAIN CONNECTION FIX V1
-   ========================================= */
-
-(function (root) {
-  "use strict";
-
-  const brain = root.MRSaycoDirectorBrain;
-
-  if (!brain || typeof brain.createCorrectionDraft !== "function") {
-    console.error("Director Brain connection failed.");
-    return;
-  }
-
-  // पुराने मॉड्यूल के नाम को सही Brain से जोड़ना
-  root.MRSAYCO_DIRECTOR_BRAIN = brain;
-
-  brain.correctionApproval = {
-    version: "1.1",
-
-    review: function (data) {
-      const draft = brain.createCorrectionDraft(data);
-      const items = draft && draft.proposals;
-
-      if (!Array.isArray(items)) {
-        return {
-          success: false,
-          proposals: [],
-          message: "सुधार प्रस्ताव उपलब्ध नहीं हैं।"
-        };
-      }
-
-      return {
-        success: true,
-        requiresApproval: true,
-        originalDataPreserved: true,
-        proposals: items.map(function (item, index) {
-          return {
-            id: "correction_" + (index + 1),
-            category: item.category || "general",
-            issue: item.originalIssue || "",
-            suggestion: item.suggestedFix || "",
-            status: "Pending",
-            applied: false
-          };
-        })
-      };
-    },
-
-    decide: function (proposals, id, decision) {
-      if (!Array.isArray(proposals)) {
-        return { success: false, message: "Invalid proposals." };
-      }
-
-      if (decision !== "Approved" && decision !== "Rejected") {
-        return { success: false, message: "Invalid decision." };
-      }
-
-      const found = proposals.some(item => item.id === id);
-
-      return {
-        success: found,
-        proposals: proposals.map(item =>
-          item.id === id
-            ? { ...item, status: decision, applied: false }
-            : item
-        ),
-        message: found
-          ? "Decision recorded. Story unchanged."
-          : "Correction not found."
-      };
-    }
-  };
-
-  brain.testCorrectionApproval = function () {
-    const sample = { story: "Original test story" };
-    const before = JSON.stringify(sample);
-
-    const oldDraft = brain.createCorrectionDraft;
-
-    try {
-      brain.createCorrectionDraft = function () {
-        return {
-          success: true,
-          proposals: [{
-            category: "dialogue",
-            originalIssue: "Test issue",
-            suggestedFix: "Test suggestion"
-          }]
-        };
-      };
-
-      const review = brain.correctionApproval.review(sample);
-
-      const approved = brain.correctionApproval.decide(
-        review.proposals, "correction_1", "Approved"
-      );
-
-      const rejected = brain.correctionApproval.decide(
-        review.proposals, "correction_1", "Rejected"
-      );
+        JSON.stringify(sample) === before;
 
       const tests = {
-        pending: review.success &&
-          review.proposals[0].status === "Pending",
-        approval: approved.success &&
-          approved.proposals[0].status === "Approved",
-        rejection: rejected.success &&
-          rejected.proposals[0].status === "Rejected",
-        originalPreserved: JSON.stringify(sample) === before
+        pendingStatus: pendingWorks,
+        approval: approvalWorks,
+        rejection: rejectionWorks,
+        originalStoryPreserved: originalPreserved
       };
 
       return {
@@ -1090,20 +940,21 @@
       };
 
     } catch (error) {
-      return { success: false, message: error.message };
+      return {
+        success: false,
+        message: error.message,
+        automaticChangesMade: false
+      };
 
     } finally {
-      brain.createCorrectionDraft = oldDraft;
+      brain.createCorrectionDraft = originalDraft;
     }
   };
 
-})(globalThis);
-// ==========================================
-// MR SAYCO - AI FIGHT DIRECTOR V1
-// ==========================================
+  root.MRSAYCO_DIRECTOR_BRAIN = brain;
 
-(function (root) {
-  "use strict";
+})(globalThis);
+          
 
   const brain = root.MRSaycoDirectorBrain;
 
