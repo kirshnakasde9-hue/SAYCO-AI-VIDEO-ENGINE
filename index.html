@@ -387,11 +387,27 @@ function processSmartDialogues(){
     const manualText = card.querySelector(".char-dialogue").value.trim();
     const aiSuggestion = card.querySelector(".ai-dialogue").value.trim();
 
-    const result = smart.processScene({
-      mode,
-      manualText,
-      aiSuggestion
-    }, existingDialogues);
+       let result;
+
+    if (
+      mode === "ai_generate" &&
+      card.dataset.dialogueApproval === "rejected"
+    ) {
+      result = {
+        success: false,
+        mode,
+        text: "",
+        status: "rejected",
+        message: "AI डायलॉग Reject कर दिया गया।"
+      };
+    } else {
+      result = smart.processScene({
+        mode,
+        manualText,
+        aiSuggestion,
+        approved: card.dataset.dialogueApproval === "approved"
+      }, existingDialogues);
+    }
 
     results.push({
       speaker: name,
