@@ -492,11 +492,13 @@ $("deepQualityCheck").addEventListener("click", function () {
       name: card.querySelector(".char-name").value.trim()
     }));
 
-    const dialogues = [...document.querySelectorAll(".character-card")]
-      .filter(card => card.querySelector(".char-dialogue").value.trim())
-      .map(card => ({
-        speaker: card.querySelector(".char-name").value.trim(),
-        text: card.querySelector(".char-dialogue").value.trim(),
+      const smartDialogues = processSmartDialogues();
+
+    const dialogues = smartDialogues
+      .filter(item => item.success && item.text)
+      .map(item => ({
+        speaker: item.speaker,
+        text: item.text,
         emotion: "निर्धारित नहीं"
       }));
 
