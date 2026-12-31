@@ -382,6 +382,7 @@ function processSmartDialogues(){
   return results;
 }
 function build(){
+ const smartDialogues = processSmartDialogues();
  
   const characters = [
     ...document.querySelectorAll(".character-card")
