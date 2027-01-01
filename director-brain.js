@@ -585,6 +585,29 @@
          }
        });
      });
+           // SCENE DIALOGUE OWNERSHIP CHECK
+     dialogues.forEach((dialogue, index) => {
+       const speaker = String(dialogue.speaker || "")
+         .trim()
+         .toLowerCase();
+
+       if (!speaker) return;
+
+       const assignedSomewhere = scenes.some(scene =>
+         Array.isArray(scene.characters) &&
+         scene.characters.some(character =>
+           String(character.name || "")
+             .trim()
+             .toLowerCase() === speaker
+         )
+       );
+
+       if (!assignedSomewhere) {
+         warnings.push(
+           `डायलॉग ${index + 1} का पात्र किसी भी सीन में चुना नहीं गया है।`
+         );
+       }
+     });
 
      // DIALOGUE CHECK
      dialogues.forEach((dialogue, index) => {
