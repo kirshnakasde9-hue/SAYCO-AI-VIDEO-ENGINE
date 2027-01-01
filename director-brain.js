@@ -565,6 +565,26 @@
          warnings.push(`सीन ${number} की अवधि नहीं दी गई।`);
        }
      });
+           // MULTI-CHARACTER SCENE VALIDATION
+     scenes.forEach((scene, index) => {
+       const sceneCharacters = Array.isArray(scene.characters)
+         ? scene.characters
+         : [];
+
+       if (sceneCharacters.length === 0) {
+         warnings.push(
+           `सीन ${index + 1} में कोई पात्र नहीं चुना गया है।`
+         );
+       }
+
+       sceneCharacters.forEach((character, characterIndex) => {
+         if (!String(character.name || "").trim()) {
+           warnings.push(
+             `सीन ${index + 1} के पात्र ${characterIndex + 1} का नाम नहीं है।`
+           );
+         }
+       });
+     });
 
      // DIALOGUE CHECK
      dialogues.forEach((dialogue, index) => {
