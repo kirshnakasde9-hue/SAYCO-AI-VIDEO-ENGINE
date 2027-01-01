@@ -608,6 +608,45 @@
          );
        }
      });
+           // CHARACTER IDENTITY & SCENE CONTINUITY CHECK
+     const identityHistory = new Map();
+
+     scenes.forEach((scene, sceneIndex) => {
+       const sceneCharacters = Array.isArray(scene.characters)
+         ? scene.characters
+         : [];
+
+       sceneCharacters.forEach(character => {
+         const name = String(character.name || "")
+           .trim()
+           .toLowerCase();
+
+         if (!name) return;
+
+         const identity = {
+           age: character.lockIdentity ? character.age : "",
+           hair: character.lockIdentity || character.lockHair
+             ? character.hair : "",
+           outfit: character.lockIdentity || character.lockOutfit
+             ? character.outfit : "",
+           role: character.lockIdentity ? character.role : "",
+           power: character.lockIdentity ? character.power : ""
+         };
+
+         const previous = identityHistory.get(name);
+
+         if (previous && JSON.stringify(previous.identity) !== JSON.stringify(identity)) {
+           warnings.push(
+             `सीन ${sceneIndex + 1} में ${character.name} की पहचान पिछले सीन से अलग है।`
+           );
+         } else if (!previous) {
+           identityHistory.set(name, {
+             identity,
+             scene: sceneIndex + 1
+           });
+         }
+       });
+     });
 
      // DIALOGUE CHECK
      dialogues.forEach((dialogue, index) => {
