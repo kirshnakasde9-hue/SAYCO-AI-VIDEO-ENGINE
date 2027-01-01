@@ -600,9 +600,19 @@ $("deepQualityCheck").addEventListener("click", function () {
 
     const durations = getDurations(seconds, count);
 
-    const characters = [...document.querySelectorAll(".character-card")].map(card => ({
-      name: card.querySelector(".char-name").value.trim()
-    }));
+   const characters = [...document.querySelectorAll(".character-card")].map(card => ({
+  name: card.querySelector(".char-name").value.trim(),
+  age: card.querySelector(".char-age").value.trim(),
+  hair: card.querySelector(".char-hair").value.trim(),
+  outfit: card.querySelector(".char-outfit").value.trim(),
+  role: card.querySelector(".char-role").value.trim(),
+  power: card.querySelector(".char-power").value.trim(),
+  dialogue: card.querySelector(".char-dialogue").value.trim(),
+  lockFace: card.querySelector(".lock-face").checked,
+  lockHair: card.querySelector(".lock-hair").checked,
+  lockOutfit: card.querySelector(".lock-outfit").checked,
+  lockIdentity: card.querySelector(".lock-identity").checked
+}));
 
       const smartDialogues = processSmartDialogues();
 
