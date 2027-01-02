@@ -265,6 +265,7 @@ placeholder="AI संवाद सुझाव यहाँ आएगा">
   rejectButton.textContent = "Reject Dialogue";
 
   const approvalStatus = document.createElement("p");
+ approvalStatus.className = "dialogue-approval-status";
   approvalStatus.textContent = "अभी कोई निर्णय नहीं लिया गया।";
 
   card.dataset.dialogueApproval = "pending";
