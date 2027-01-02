@@ -603,6 +603,15 @@ function build(){
 )
 .map(characterIndex => characters[characterIndex])
 .filter(Boolean);
+     const sceneRoleInfo = sceneRoleAnalysis.scenes[index];
+
+  const sceneRoleText = sceneRoleInfo
+    ? sceneRoleInfo.characters.map(c =>
+        `${c.characterName || "बिना नाम"}: भूमिका ${c.role}, ` +
+        `सीन में नाम ${c.mentionedInScene ? "मौजूद" : "नहीं मिला"}, ` +
+        `समीक्षा ${c.needsReview ? "आवश्यक" : "नहीं"}`
+      ).join(" | ")
+    : "जानकारी उपलब्ध नहीं";
   out+=
  `सीन ${i+1} - ${s.name} (${durations[i]} सेकंड)\n`+
  `दृश्य: ${s.visual}\n`+
