@@ -609,7 +609,14 @@ const sceneReviews = selected.map(index => ({
   sceneIndex: index,
   ...director.reviewScene(scenes[index])
 }));
+const correctionReviews = selected.map(index => ({
+  sceneIndex: index,
+  ...director.proposeSceneCorrections(scenes[index], index + 1)
+}));
 
+const allCorrectionProposals = correctionReviews.flatMap(
+  item => item.proposals || []
+);
  let out=
  `MR SAYCO AI VIDEO ENGINE\n`+
  `अवधि: ${seconds} सेकंड\n`+
