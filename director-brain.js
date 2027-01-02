@@ -1451,3 +1451,57 @@ scenes.forEach((scene, sceneIndex) => {
     proposeSceneCorrections;
 
 })(globalThis);
+/* ==========================================
+   MR SAYCO - CORRECTION DECISION V1
+   ========================================== */
+
+(function (global) {
+  "use strict";
+
+  function decideSceneCorrection(proposals = [], id, decision) {
+    if (!Array.isArray(proposals)) {
+      return {
+        success: false,
+        message: "सुधार प्रस्ताव की सूची सही नहीं है।"
+      };
+    }
+
+    if (decision !== "Approved" && decision !== "Rejected") {
+      return {
+        success: false,
+        message: "अमान्य निर्णय।"
+      };
+    }
+
+    const exists = proposals.some(item => item.id === id);
+
+    if (!exists) {
+      return {
+        success: false,
+        message: "यह प्रस्ताव नहीं मिला।"
+      };
+    }
+
+    const updatedProposals = proposals.map(item =>
+      item.id === id
+        ? {
+            ...item,
+            status: decision,
+            requiresApproval: false,
+            automaticChangesMade: false
+          }
+        : item
+    );
+
+    return {
+      success: true,
+      proposals: updatedProposals,
+      originalDataPreserved: true,
+      automaticChangesMade: false
+    };
+  }
+
+  global.MRSaycoAutonomousDirectorV1.decideSceneCorrection =
+    decideSceneCorrection;
+
+})(globalThis);
