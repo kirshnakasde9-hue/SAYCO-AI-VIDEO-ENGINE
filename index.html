@@ -675,7 +675,26 @@ function build(){
  `हर पात्र के लिए केवल चुने गए DNA Lock नियम लागू करें। `+
  `सूक्ष्म प्राकृतिक गतिविधियाँ, भावपूर्ण प्रकाश और उच्च गुणवत्ता वाला एनीमेशन।\n`+
  `हिंदी नैरेशन: ${s.voice}\n`+
- `किरदारों के संवाद: ${sceneCharacters.map(c => `${c.name || "बिना नाम"}: ${c.dialogue || "संवाद निर्धारित नहीं"}`).join(" | ")}\n`+
+ `किरदारों के संवाद: ${sceneCharacters.map(c => {
+  const characterIndex = characters.indexOf(c);
+  const review = smartDialogues[characterIndex];
+
+  let decision = "समीक्षा उपलब्ध नहीं";
+
+  if (review) {
+    if (review.status === "auto_approved") {
+      decision = "AI AUTO APPROVED";
+    } else if (review.status === "rejected") {
+      decision = "AI REJECTED";
+    } else if (review.status === "ready") {
+      decision = "MANUAL READY";
+    } else if (review.status === "silent") {
+      decision = "NO DIALOGUE";
+    }
+  }
+
+  return `${c.name || "बिना नाम"}: ${c.dialogue || "संवाद निर्धारित नहीं"} [${decision}]`;
+}).join(" | ")}\n`+
   `ध्वनि: वातावरण के अनुसार सिनेमैटिक ध्वनि प्रभाव और हल्का बैकग्राउंड संगीत।\n\n`;
  });
 
