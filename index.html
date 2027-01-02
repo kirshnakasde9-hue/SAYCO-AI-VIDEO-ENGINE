@@ -575,7 +575,17 @@ function build(){
       }\n`;
     });
   }
-
+  if (roleAnalysis.success) {
+    roleAnalysis.characters.forEach((result, index) => {
+      if (
+        characters[index] &&
+        !characters[index].role &&
+        result.detectedRoles.length > 0
+      ) {
+        characters[index].role = result.detectedRoles[0].label;
+      }
+    });
+  }
   out += "\n";
  selected.forEach((index,i)=>{
   const s=scenes[index];
