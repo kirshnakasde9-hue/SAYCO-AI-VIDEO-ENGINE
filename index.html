@@ -294,8 +294,21 @@ placeholder="AI संवाद सुझाव यहाँ आएगा">
   removeButton.textContent = "कैरेक्टर हटाएँ";
   removeButton.style.background = "#ff6b6b";
   removeButton.addEventListener("click", () => {
-    card.remove();
+  const removedIndex = [
+    ...document.querySelectorAll(".character-card")
+  ].indexOf(card);
+
+  Object.keys(sceneCharacterAssignments).forEach(sceneIndex => {
+    const selected = sceneCharacterAssignments[sceneIndex] || [];
+
+    sceneCharacterAssignments[sceneIndex] = selected
+      .filter(index => index !== removedIndex)
+      .map(index => index > removedIndex ? index - 1 : index);
   });
+
+  card.remove();
+  renderSceneCharacterSelector();
+});
 
   card.appendChild(removeButton);
   $("characters").appendChild(card);
