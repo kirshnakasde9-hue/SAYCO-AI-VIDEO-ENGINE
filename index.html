@@ -675,6 +675,7 @@ const sceneReviews = selected.map(index => ({
     : "जानकारी उपलब्ध नहीं";
   out+=
  `सीन ${i+1} - ${s.name} (${durations[i]} सेकंड)\n`+
+    `Director समीक्षा: ${sceneReviews[i].decision} - ${sceneReviews[i].reason}\n`+
  `दृश्य: ${s.visual}\n`+
  `कैमरा: ${s.camera}\n`+
  `गतिविधि: ${s.action}\n`+
