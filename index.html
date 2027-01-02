@@ -708,7 +708,20 @@ const sceneReviews = selected.map(index => ({
 }).join(" | ")}\n`+
   `ध्वनि: वातावरण के अनुसार सिनेमैटिक ध्वनि प्रभाव और हल्का बैकग्राउंड संगीत।\n\n`;
  });
+const approvedScenes = sceneReviews.filter(
+  item => item.decision === "AUTO_APPROVED"
+).length;
 
+const rejectedScenes = sceneReviews.filter(
+  item => item.decision === "REJECTED"
+).length;
+
+out +=
+  `\n===== AI DIRECTOR REPORT =====\n` +
+  `कुल सीन: ${sceneReviews.length}\n` +
+  `AUTO APPROVED: ${approvedScenes}\n` +
+  `REJECTED: ${rejectedScenes}\n` +
+  `==============================\n`;
  $("output").textContent=out;
 }
 
