@@ -127,3 +127,68 @@ const CharacterRoleIntelligence = {
 };
 
 window.CharacterRoleIntelligence = CharacterRoleIntelligence;
+// =========================================
+// SCENE-WISE CHARACTER ROLE INTELLIGENCE V1
+// =========================================
+
+CharacterRoleIntelligence.analyzeScenes = function(
+  scenes = [],
+  characters = [],
+  assignments = {}
+) {
+
+  const results = scenes.map((scene, sceneIndex) => {
+
+    const assignedIndices =
+      assignments[sceneIndex] ||
+      characters.map((_, index) => index);
+
+    const sceneText = [
+      scene.name || "",
+      scene.visual || "",
+      scene.action || "",
+      scene.voice || ""
+    ].join(" ").toLowerCase();
+
+    const sceneCharacters = assignedIndices
+      .map(index => characters[index])
+      .filter(Boolean)
+      .map(character => {
+
+        const name = (
+          character.name ||
+          character.characterName ||
+          ""
+        ).trim();
+
+        const mentioned = name &&
+          sceneText.includes(name.toLowerCase());
+
+        return {
+          characterName: name,
+          role: character.role || "निर्धारित नहीं",
+          mentionedInScene: Boolean(mentioned),
+          needsReview: !name || !character.role
+        };
+
+      });
+
+    return {
+      sceneNumber: sceneIndex + 1,
+      sceneName: scene.name || `सीन ${sceneIndex + 1}`,
+      totalCharacters: sceneCharacters.length,
+      characters: sceneCharacters
+    };
+
+  });
+
+  return {
+    success: true,
+    engine: "MR SAYCO Scene Role Intelligence V1",
+    totalScenes: results.length,
+    scenes: results,
+    requiresUserApproval: true,
+    automaticChangesMade: false
+  };
+
+};
