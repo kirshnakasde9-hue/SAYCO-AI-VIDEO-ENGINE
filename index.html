@@ -601,8 +601,12 @@ function build(){
  const durations=getDurations(seconds,count);
  const director = window.MRSaycoAutonomousDirectorV1;
 
-if (!director || typeof director.reviewScene !== "function") {
-  throw new Error("Autonomous Scene Director नहीं मिला।");
+if (
+  !director ||
+  typeof director.reviewScene !== "function" ||
+  typeof director.proposeSceneCorrections !== "function"
+) {
+  throw new Error("Autonomous Director या Self Correction सिस्टम नहीं मिला।");
 }
 
 const sceneReviews = selected.map(index => ({
