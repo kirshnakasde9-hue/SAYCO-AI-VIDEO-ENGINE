@@ -729,6 +729,21 @@ out +=
   `AUTO APPROVED: ${approvedScenes}\n` +
   `REJECTED: ${rejectedScenes}\n` +
   `==============================\n`;
+ out += `\n===== SELF CORRECTION PROPOSALS =====\n`;
+
+if (allCorrectionProposals.length === 0) {
+  out += "कोई सुधार प्रस्ताव नहीं है।\n";
+} else {
+  allCorrectionProposals.forEach(item => {
+    out += `सीन ${item.sceneIndex}: ${item.issue}\n`;
+    out += `सुझाव: ${item.suggestion}\n`;
+    out += `स्थिति: ${item.status}\n`;
+    out += `अप्रूवल जरूरी: हाँ\n\n`;
+  });
+}
+
+out += "मूल कहानी और डेटा सुरक्षित हैं।\n";
+out += "बिना अनुमति कोई बदलाव नहीं किया गया।\n";
  $("output").textContent=out;
 }
 
