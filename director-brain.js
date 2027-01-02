@@ -1267,3 +1267,80 @@ scenes.forEach((scene, sceneIndex) => {
 
 })(globalThis);
 
+/* ==========================================
+   MR SAYCO - AUTONOMOUS AI DIRECTOR V1
+   ========================================== */
+
+(function (global) {
+  "use strict";
+
+  function reviewDialogue(input = {}, existingDialogues = []) {
+    const text = String(input.text || "").trim();
+
+    if (!text) {
+      return {
+        success: false,
+        decision: "REJECTED",
+        reason: "डायलॉग खाली है।"
+      };
+    }
+
+    if (text.length < 3 || text.length > 500) {
+      return {
+        success: false,
+        decision: "REJECTED",
+        reason: "डायलॉग की लंबाई सही नहीं है।"
+      };
+    }
+
+    const normalize = value =>
+      String(value || "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .toLowerCase();
+
+    const duplicate = existingDialogues.some(item => {
+      const oldText =
+        typeof item === "string" ? item : item.text;
+
+      return normalize(oldText) === normalize(text);
+    });
+
+    if (duplicate) {
+      return {
+        success: false,
+        decision: "REJECTED",
+        reason: "यह डायलॉग पहले से मौजूद है।"
+      };
+    }
+
+    const placeholders = [
+      "डायलॉग यहाँ लिखें",
+      "dialogue here",
+      "यहाँ लिखें",
+      "test dialogue"
+    ];
+
+    if (placeholders.includes(normalize(text))) {
+      return {
+        success: false,
+        decision: "REJECTED",
+        reason: "यह वास्तविक डायलॉग नहीं है।"
+      };
+    }
+
+    return {
+      success: true,
+      decision: "AUTO_APPROVED",
+      text,
+      reason: "सभी निर्धारित नियम सफल रहे।",
+      reviewType: "Rule-Based Automatic Review"
+    };
+  }
+
+  global.MRSaycoAutonomousDirectorV1 = {
+    version: "1.0",
+    reviewDialogue
+  };
+
+})(globalThis);
