@@ -564,7 +564,19 @@ function build(){
      `नाम: ${c.name}, उम्र: ${c.age}, बाल: ${c.hair}, कपड़े: ${c.outfit}, फोटो चुनी: ${c.hasPhoto ? "हाँ" : "नहीं"}, पहचान: ${c.lockIdentity ? "पूरी पहचान लॉक" : [c.lockFace ? "चेहरा लॉक" : "चेहरा बदल सकता है", c.lockHair ? "बाल लॉक" : "बाल बदल सकते हैं", c.lockOutfit ? "कपड़े लॉक" : "कपड़े बदल सकते हैं"].join(", ")}`
 
   ).join("\n") + "\n\n";
+  const roleAnalysis = CharacterRoleIntelligence.analyze(story, characters);
 
+  out += "\nपात्रों की भूमिका का विश्लेषण:\n";
+
+  if (roleAnalysis.success) {
+    roleAnalysis.characters.forEach(c => {
+      out += `नाम: ${c.characterName}, भूमिका: ${
+        c.detectedRoles.map(r => r.label).join(", ") || "समीक्षा आवश्यक"
+      }\n`;
+    });
+  }
+
+  out += "\n";
  selected.forEach((index,i)=>{
   const s=scenes[index];
   const sceneCharacters = (
