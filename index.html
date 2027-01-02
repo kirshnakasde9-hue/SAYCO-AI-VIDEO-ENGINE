@@ -642,7 +642,20 @@ $("deepQualityCheck").addEventListener("click", function () {
   const sceneCharacters = assignedIndices
     .map(characterIndex => characters[characterIndex])
     .filter(Boolean);
-
+const sceneDialogues = smartDialogues
+  .filter(item =>
+    item.success &&
+    item.text &&
+    sceneCharacters.some(character =>
+      character.name.trim().toLowerCase() ===
+      item.speaker.trim().toLowerCase()
+    )
+  )
+  .map(item => ({
+    speaker: item.speaker,
+    text: item.text,
+    emotion: "निर्धारित नहीं"
+  }));
   return {
     ...scenes[index],
     location: scenes[index].location || "निर्धारित नहीं",
