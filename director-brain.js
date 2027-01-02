@@ -1344,3 +1344,59 @@ scenes.forEach((scene, sceneIndex) => {
   };
 
 })(globalThis);
+/* ==========================================
+   MR SAYCO - AUTONOMOUS SCENE REVIEW V1
+   ========================================== */
+
+(function (global) {
+  "use strict";
+
+  function reviewScene(scene = {}) {
+    const checks = [
+      {
+        field: "name",
+        label: "सीन का नाम"
+      },
+      {
+        field: "visual",
+        label: "दृश्य का विवरण"
+      },
+      {
+        field: "camera",
+        label: "कैमरा निर्देश"
+      },
+      {
+        field: "action",
+        label: "एक्शन निर्देश"
+      },
+      {
+        field: "voice",
+        label: "हिंदी नैरेशन"
+      }
+    ];
+
+    const missing = checks
+      .filter(item => !String(scene[item.field] || "").trim())
+      .map(item => item.label);
+
+    if (missing.length > 0) {
+      return {
+        success: false,
+        decision: "REJECTED",
+        reason: "जानकारी अधूरी है: " + missing.join(", "),
+        missing
+      };
+    }
+
+    return {
+      success: true,
+      decision: "AUTO_APPROVED",
+      reason: "सीन की सभी जरूरी जानकारी मौजूद है।",
+      reviewType: "Rule-Based Scene Review"
+    };
+  }
+
+  global.MRSaycoAutonomousDirectorV1.reviewScene =
+    reviewScene;
+
+})(globalThis);
