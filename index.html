@@ -528,7 +528,24 @@ function processSmartDialogues(){
         }
       }
     }
+const statusElement = card.querySelector(
+  ".dialogue-approval-status"
+);
 
+if (statusElement) {
+  if (result.status === "auto_approved") {
+    statusElement.textContent =
+      "AI Director ने डायलॉग AUTO APPROVE किया।";
+  } else if (result.status === "rejected") {
+    statusElement.textContent =
+      "AI Director ने डायलॉग REJECT किया: " +
+      (result.message || "नियम पूरे नहीं हुए।");
+  } else if (result.status === "ready") {
+    statusElement.textContent = "Manual डायलॉग तैयार है।";
+  } else if (result.status === "silent") {
+    statusElement.textContent = "यह पात्र बिना संवाद रहेगा।";
+  }
+}
     results.push({
       speaker: name,
       ...result
