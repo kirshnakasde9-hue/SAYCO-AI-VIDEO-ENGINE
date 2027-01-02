@@ -585,29 +585,37 @@
          }
        });
      });
-           // SCENE DIALOGUE OWNERSHIP CHECK
-     dialogues.forEach((dialogue, index) => {
-       const speaker = String(dialogue.speaker || "")
-         .trim()
-         .toLowerCase();
+         // SCENE DIALOGUE OWNERSHIP CHECK V2
 
-       if (!speaker) return;
+scenes.forEach((scene, sceneIndex) => {
+  const sceneCharacters = Array.isArray(scene.characters)
+    ? scene.characters
+    : [];
 
-       const assignedSomewhere = scenes.some(scene =>
-         Array.isArray(scene.characters) &&
-         scene.characters.some(character =>
-           String(character.name || "")
-             .trim()
-             .toLowerCase() === speaker
-         )
-       );
+  const sceneDialogues = Array.isArray(scene.dialogues)
+    ? scene.dialogues
+    : [];
 
-       if (!assignedSomewhere) {
-         warnings.push(
-           `डायलॉग ${index + 1} का पात्र किसी भी सीन में चुना नहीं गया है।`
-         );
-       }
-     });
+  sceneDialogues.forEach((dialogue, dialogueIndex) => {
+    const speaker = String(dialogue.speaker || "")
+      .trim()
+      .toLowerCase();
+
+    if (!speaker) return;
+
+    const assignedInThisScene = sceneCharacters.some(character =>
+      String(character.name || "")
+        .trim()
+        .toLowerCase() === speaker
+    );
+
+    if (!assignedInThisScene) {
+      warnings.push(
+        `सीन ${sceneIndex + 1} का डायलॉग ${dialogueIndex + 1}: ${dialogue.speaker} इस सीन में मौजूद नहीं है।`
+      );
+    }
+  });
+});
            // CHARACTER IDENTITY & SCENE CONTINUITY CHECK
      const identityHistory = new Map();
 
