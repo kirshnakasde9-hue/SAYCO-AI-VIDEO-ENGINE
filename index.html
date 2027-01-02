@@ -457,7 +457,89 @@ function getDurations(total,count){
   (_,i)=>base+(i<extra?1:0)
  );
 }
+function processSmartDialogues(){
+  const smart = window.MRSaycoSmartDialogueV1;
+  const director = window.MRSaycoAutonomousDirectorV1;
 
+  if(!smart || typeof smart.processScene !== "function"){
+    throw new Error("Smart Dialogue Intelligence नहीं मिला।");
+  }
+
+  if(!director || typeof director.reviewDialogue !== "function"){
+    throw new Error("Autonomous Director नहीं मिला।");
+  }
+
+  const existingDialogues = [];
+  const results = [];
+
+  document.querySelectorAll(".character-card").forEach(card => {
+    const name = card.querySelector(".char-name").value.trim();
+    const mode = card.querySelector(".dialogue-mode").value;
+    const manualText = card.querySelector(".char-dialogue").value.trim();
+    const aiSuggestion = card.querySelector(".ai-dialogue").value.trim();
+
+    let result;
+
+    if (
+      mode === "ai_generate" &&
+      card.dataset.dialogueApproval === "rejected"
+    ) {
+      result = {
+        success: false,
+        mode,
+        text: "",
+        status: "rejected",
+        message: "डायलॉग Reject कर दिया गया।"
+      };
+    } else {
+      result = smart.processScene({
+        mode,
+        manualText,
+        aiSuggestion,
+        approved: card.dataset.dialogueApproval === "approved"
+      }, existingDialogues);
+
+      if (
+        mode === "ai_generate" &&
+        result.status === "pending_approval"
+      ) {
+        const decision = director.reviewDialogue({
+          text: aiSuggestion
+        }, existingDialogues);
+
+        if (decision.decision === "AUTO_APPROVED") {
+          result = {
+            success: true,
+            mode,
+            text: decision.text,
+            status: "auto_approved",
+            message: decision.reason,
+            requiresApproval: false
+          };
+        } else {
+          result = {
+            success: false,
+            mode,
+            text: "",
+            status: "rejected",
+            message: decision.reason
+          };
+        }
+      }
+    }
+
+    results.push({
+      speaker: name,
+      ...result
+    });
+
+    if(result.success && result.text){
+      existingDialogues.push(result.text);
+    }
+  });
+
+  return results;
+}
 function build(){
  const smartDialogues = processSmartDialogues();
  
