@@ -586,13 +586,16 @@ function build(){
       }
     });
   }
-  out += "\n";  const sceneRoleAnalysis =
+    out += "\n";
+
+  const sceneRoleAnalysis =
     CharacterRoleIntelligence.analyzeScenes(
       scenes,
       characters,
       sceneCharacterAssignments
     );
- selected.forEach((index,i)=>{
+
+  selected.forEach((index,i)=>{
   const s=scenes[index];
   const sceneCharacters = (
   sceneCharacterAssignments[index] ||
