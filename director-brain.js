@@ -1400,3 +1400,54 @@ scenes.forEach((scene, sceneIndex) => {
     reviewScene;
 
 })(globalThis);
+/* ==========================================
+   MR SAYCO - AUTONOMOUS SELF CORRECTION V1
+   ========================================== */
+
+(function (global) {
+  "use strict";
+
+  function proposeSceneCorrections(scene = {}, sceneIndex = 0) {
+    const review = global.MRSaycoAutonomousDirectorV1.reviewScene(scene);
+
+    if (review.success) {
+      return {
+        success: true,
+        proposals: [],
+        message: "इस सीन में कोई अधूरी जानकारी नहीं मिली।"
+      };
+    }
+
+    const labels = {
+      name: "सीन का नाम",
+      visual: "दृश्य का विवरण",
+      camera: "कैमरा निर्देश",
+      action: "एक्शन निर्देश",
+      voice: "हिंदी नैरेशन"
+    };
+
+    const proposals = review.missing.map(field => ({
+      id: `scene-${sceneIndex}-${field}`,
+      sceneIndex,
+      field,
+      issue: `${labels[field]} उपलब्ध नहीं है।`,
+      suggestion: `इस सीन के लिए ${labels[field]} जोड़ने का सुझाव है।`,
+      status: "Pending Approval",
+      requiresApproval: true,
+      automaticChangesMade: false
+    }));
+
+    return {
+      success: true,
+      decision: "CORRECTION_PROPOSED",
+      proposals,
+      originalDataPreserved: true,
+      automaticChangesMade: false,
+      requiresApproval: true
+    };
+  }
+
+  global.MRSaycoAutonomousDirectorV1.proposeSceneCorrections =
+    proposeSceneCorrections;
+
+})(globalThis);
